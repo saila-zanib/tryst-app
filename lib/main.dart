@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'screens/password_success_screen.dart';
+import 'screens/create_account_screen.dart';
 import 'constants/app_colors.dart';
 
 void main() {
@@ -17,7 +17,7 @@ class TrystApp extends StatelessWidget {
         primaryColor: AppColors.primary,
         fontFamily: 'Roboto',
       ),
-      home: const PasswordSuccessScreen(),
+      home: const CreateAccountScreen(),
     );
   }
 }
