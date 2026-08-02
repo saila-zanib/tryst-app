@@ -1,23 +1,28 @@
 import 'package:flutter/material.dart';
-import 'screens/verification_success_screen.dart';
-import 'constants/app_colors.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'screens/login_screen.dart';
 
 void main() {
-  runApp(const TrystApp());
+  runApp(const MyApp());
 }
 
-class TrystApp extends StatelessWidget {
-  const TrystApp({super.key});
+class MyApp extends StatelessWidget {
+  const MyApp({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      debugShowCheckedModeBanner: false,
-      theme: ThemeData(
-        primaryColor: AppColors.primary,
-        fontFamily: 'Roboto',
-      ),
-      home: const VerificationSuccessScreen(),
+    return ScreenUtilInit(
+      designSize: const Size(375, 812), // update this to match your Figma frame size
+      minTextAdapt: true,
+      splitScreenMode: true,
+      builder: (context, child) {
+        return MaterialApp(
+          debugShowCheckedModeBanner: false,
+          title: 'TRYST',
+          home: child,
+        );
+      },
+      child: const LoginScreen(),
     );
   }
 }
