@@ -71,6 +71,8 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
                       hintText: "Enter new password",
                       prefixIconPath: 'assets/images/lock_icon.png',
                       obscureText: true,
+                      fillColor: Colors.white,
+                      showBorder: true,
                     ),
                     SizedBox(height: 16.h),
                     AppTextField(
@@ -78,6 +80,8 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
                       hintText: "Confirm new password",
                       prefixIconPath: 'assets/images/lock_icon.png',
                       obscureText: true,
+                      fillColor: Colors.white,
+                      showBorder: true,
                     ),
                   ],
                 ),

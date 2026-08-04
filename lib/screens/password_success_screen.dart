@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../constants/app_colors.dart';
+import '../widgets/primary_button.dart';
 
 class PasswordSuccessScreen extends StatelessWidget {
   const PasswordSuccessScreen({super.key});
@@ -7,60 +9,118 @@ class PasswordSuccessScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: const Color(0xFFF7F6F9),
       body: SafeArea(
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 24),
+          padding: EdgeInsets.symmetric(horizontal: 26.w),
           child: Column(
             children: [
-              const SizedBox(height: 10),
+              SizedBox(height: 8.h),
+
               Align(
-                alignment: Alignment.topLeft,
+                alignment: Alignment.centerLeft,
                 child: IconButton(
-                  icon: const Icon(Icons.arrow_back),
-                  onPressed: () {
-                    Navigator.pop(context);
-                  },
+                  onPressed: () => Navigator.pop(context),
+                  icon: Icon(Icons.arrow_back, size: 22.sp),
+                  padding: EdgeInsets.zero,
                 ),
               ),
+
               const Spacer(),
-              Container(
-                width: 100,
-                height: 100,
-                decoration: BoxDecoration(
-                  color: AppColors.primary.withOpacity(0.15),
-                  shape: BoxShape.circle,
-                ),
-                child: Icon(Icons.check_circle, color: AppColors.primary, size: 60),
-              ),
-              const SizedBox(height: 24),
-              const Text(
-                "Password Reset Successfully",
-                textAlign: TextAlign.center,
-                style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
-              ),
-              const SizedBox(height: 12),
-              Text(
-                "Your password has been reset successfully. You can now log in with your new password.",
-                textAlign: TextAlign.center,
-                style: TextStyle(color: AppColors.textGrey, fontSize: 14),
-              ),
-              const Spacer(),
+
               SizedBox(
-                width: double.infinity,
-                child: ElevatedButton(
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.primary,
-                    padding: const EdgeInsets.symmetric(vertical: 16),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
-                  ),
-                  onPressed: () {
-                    // TODO: Navigate back to Login
-                  },
-                  child: const Text("Back to Login", style: TextStyle(color: Colors.white, fontSize: 16)),
+                width: 260.w,
+                height: 260.w,
+                child: Stack(
+                  alignment: Alignment.center,
+                  children: [
+                    Image.asset(
+                      'assets/images/ellipse_18.png',
+                      width: 250.w,
+                      height: 250.w,
+                    ),
+                    Positioned(
+                      top: 40.h,
+                      left: 55.w,
+                      child: Image.asset('assets/images/sparkle.png', width: 14.w),
+                    ),
+                    Positioned(
+                      top: 55.h,
+                      right: 45.w,
+                      child: Image.asset('assets/images/sparkle.png', width: 10.w),
+                    ),
+                    Positioned(
+                      bottom: 45.h,
+                      left: 45.w,
+                      child: Image.asset('assets/images/sparkle.png', width: 12.w),
+                    ),
+                    Positioned(
+                      bottom: 55.h,
+                      right: 50.w,
+                      child: Image.asset('assets/images/sparkle.png', width: 16.w),
+                    ),
+                    Image.asset(
+                      'assets/images/success_icon.png',
+                      width: 90.w,
+                      height: 90.w,
+                    ),
+                  ],
                 ),
               ),
-              const SizedBox(height: 20),
+
+              SizedBox(height: 24.h),
+
+              Text(
+                "Password Reset\nSuccessfully",
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontSize: 20.67.sp,
+                  fontWeight: FontWeight.w600,
+                  color: AppColors.textDark,
+                ),
+              ),
+
+              SizedBox(height: 8.h),
+
+              Text(
+                "Your password has been\nupdated successfully.",
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontSize: 14.sp,
+                  fontWeight: FontWeight.w500,
+                  color: const Color(0xFF646489),
+                ),
+              ),
+
+              const Spacer(),
+
+              SizedBox(
+                width: 327.w,
+                child: PrimaryButton(
+                  label: "Back to Login",
+                  onPressed: () {
+                    Navigator.popUntil(context, (route) => route.isFirst);
+                  },
+                ),
+              ),
+
+              SizedBox(height: 16.h),
+
+              GestureDetector(
+                onTap: () {
+                  // TODO: Navigate to help/support
+                },
+                child: Text(
+                  "Need help?",
+                  style: TextStyle(
+                    color: AppColors.primary,
+                    fontWeight: FontWeight.w600,
+                    fontSize: 14.sp,
+                  ),
+                ),
+              ),
+
+              SizedBox(height: 24.h),
             ],
           ),
         ),

@@ -8,6 +8,8 @@ class AppTextField extends StatelessWidget {
   final String prefixIconPath;
   final bool obscureText;
   final Widget? suffixIcon;
+  final Color fillColor;
+  final bool showBorder;
 
   const AppTextField({
     super.key,
@@ -16,6 +18,8 @@ class AppTextField extends StatelessWidget {
     required this.prefixIconPath,
     this.obscureText = false,
     this.suffixIcon,
+    this.fillColor = const Color(0xFFF5F5F7),
+    this.showBorder = false,
   });
 
   @override
@@ -33,10 +37,24 @@ class AppTextField extends StatelessWidget {
         hintText: hintText,
         hintStyle: TextStyle(fontSize: 14.sp, color: AppColors.textGrey),
         filled: true,
-        fillColor: Colors.grey[100],
+        fillColor: fillColor,
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12.r),
-          borderSide: BorderSide.none,
+          borderSide: showBorder
+              ? BorderSide(color: Colors.grey[300]!)
+              : BorderSide.none,
+        ),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12.r),
+          borderSide: showBorder
+              ? BorderSide(color: Colors.grey[300]!)
+              : BorderSide.none,
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12.r),
+          borderSide: showBorder
+              ? BorderSide(color: AppColors.primary)
+              : BorderSide.none,
         ),
         contentPadding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 14.h),
       ),

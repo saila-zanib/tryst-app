@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../constants/app_colors.dart';
 
 class OtpVerificationScreen extends StatefulWidget {
@@ -9,49 +10,18 @@ class OtpVerificationScreen extends StatefulWidget {
 }
 
 class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
-  final List<TextEditingController> _controllers = List.generate(4, (_) => TextEditingController());
-  final List<FocusNode> _focusNodes = List.generate(4, (_) => FocusNode());
+  String _otp = "";
 
-  @override
-  void dispose() {
-    for (var c in _controllers) {
-      c.dispose();
-    }
-    for (var f in _focusNodes) {
-      f.dispose();
-    }
-    super.dispose();
-  }
-
-  Widget _otpBox(int index) {
-    return SizedBox(
-      width: 60,
-      height: 60,
-      child: TextField(
-        controller: _controllers[index],
-        focusNode: _focusNodes[index],
-        textAlign: TextAlign.center,
-        keyboardType: TextInputType.number,
-        maxLength: 1,
-        style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
-        decoration: InputDecoration(
-          counterText: "",
-          filled: true,
-          fillColor: Colors.grey[100],
-          border: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(12),
-            borderSide: BorderSide.none,
-          ),
-        ),
-        onChanged: (value) {
-          if (value.isNotEmpty && index < 3) {
-            _focusNodes[index + 1].requestFocus();
-          } else if (value.isEmpty && index > 0) {
-            _focusNodes[index - 1].requestFocus();
-          }
-        },
-      ),
-    );
+  void _onKeyTap(String value) {
+    setState(() {
+      if (value == "back") {
+        if (_otp.isNotEmpty) {
+          _otp = _otp.substring(0, _otp.length - 1);
+        }
+      } else if (_otp.length < 6) {
+        _otp += value;
+      }
+    });
   }
 
   @override
@@ -60,69 +30,177 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
       backgroundColor: AppColors.background,
       body: SafeArea(
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 24),
+          padding: EdgeInsets.symmetric(horizontal: 24.w),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const SizedBox(height: 10),
+              SizedBox(height: 8.h),
+
               IconButton(
-                icon: const Icon(Icons.arrow_back),
-                onPressed: () {
-                  Navigator.pop(context);
-                },
+                onPressed: () => Navigator.pop(context),
+                icon: Icon(Icons.arrow_back, size: 22.sp),
+                padding: EdgeInsets.zero,
+                alignment: Alignment.centerLeft,
               ),
-              const SizedBox(height: 20),
-              const Text(
-                "Verify Your Account",
-                style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
+
+              SizedBox(height: 24.h),
+
+              Center(
+                child: Column(
+                  children: [
+                    Text(
+                      "Verify Your Account",
+                      style: TextStyle(
+                        fontSize: 20.67.sp,
+                        fontWeight: FontWeight.w600,
+                        color: AppColors.textDark,
+                      ),
+                    ),
+                    SizedBox(height: 8.h),
+                    Text(
+                      "We've sent a 6-digit code to",
+                      style: TextStyle(
+                        fontSize: 14.sp,
+                        fontWeight: FontWeight.w500,
+                        color: const Color(0xFF6C5CE7),
+                      ),
+                    ),
+                    SizedBox(height: 4.h),
+                    Text(
+                      "+92 300 1234567",
+                      style: TextStyle(
+                        fontSize: 14.sp,
+                        fontWeight: FontWeight.w600,
+                        color: AppColors.textDark,
+                      ),
+                    ),
+                  ],
+                ),
               ),
-              const SizedBox(height: 8),
-              Text(
-                "Enter the 4-digit code sent to your email",
-                style: TextStyle(color: AppColors.textGrey, fontSize: 14),
-              ),
-              const SizedBox(height: 32),
+
+              SizedBox(height: 28.h),
 
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: List.generate(4, (index) => _otpBox(index)),
-              ),
-              const SizedBox(height: 24),
-
-              Row(
-                children: [
-                  Text("Didn't receive the code? ", style: TextStyle(color: AppColors.textGrey)),
-                  GestureDetector(
-                    onTap: () {
-                      // TODO: Resend OTP
-                    },
-                    child: Text(
-                      "Resend",
-                      style: TextStyle(color: AppColors.primary, fontWeight: FontWeight.bold),
+                children: List.generate(6, (index) {
+                  final isFilled = index < _otp.length;
+                  final isActive = index == _otp.length;
+                  return Container(
+                    width: 48.w,
+                    height: 52.h,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(10.r),
+                      border: Border.all(
+                        color: isActive ? AppColors.primary : Colors.grey[300]!,
+                        width: isActive ? 1.5 : 1,
+                      ),
                     ),
-                  ),
-                ],
+                    child: isFilled
+                        ? Text(
+                            _otp[index],
+                            style: TextStyle(
+                              fontSize: 18.sp,
+                              fontWeight: FontWeight.w600,
+                              color: AppColors.textDark,
+                            ),
+                          )
+                        : (isActive
+                            ? Image.asset(
+                                'assets/images/otp_cursor.png',
+                                width: 2.w,
+                                height: 20.h,
+                              )
+                            : const SizedBox()),
+                  );
+                }),
               ),
-              const SizedBox(height: 32),
 
-              SizedBox(
-                width: double.infinity,
-                child: ElevatedButton(
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.primary,
-                    padding: const EdgeInsets.symmetric(vertical: 16),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
-                  ),
-                  onPressed: () {
-                    // TODO: Verify OTP / navigate to Verification Successfully
-                  },
-                  child: const Text("Verify", style: TextStyle(color: Colors.white, fontSize: 16)),
+              SizedBox(height: 24.h),
+
+              Center(
+                child: Column(
+                  children: [
+                    Text(
+                      "Didn't receive the code?",
+                      style: TextStyle(
+                        fontSize: 13.sp,
+                        color: AppColors.textGrey,
+                      ),
+                    ),
+                    SizedBox(height: 2.h),
+                    GestureDetector(
+                      onTap: () {
+                        // TODO: Resend code
+                      },
+                      child: Text(
+                        "Resend Code",
+                        style: TextStyle(
+                          fontSize: 13.sp,
+                          fontWeight: FontWeight.w600,
+                          color: AppColors.primary,
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
               ),
+
+              const Spacer(),
+
+              _buildKeypad(),
+
+              SizedBox(height: 16.h),
             ],
           ),
         ),
       ),
+    );
+  }
+
+  Widget _buildKeypad() {
+    final keys = [
+      ["1", "2", "3"],
+      ["4", "5", "6"],
+      ["7", "8", "9"],
+      ["*", "0", "back"],
+    ];
+
+    return Column(
+      children: keys.map((row) {
+        return Padding(
+          padding: EdgeInsets.only(bottom: 10.h),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: row.map((key) {
+              return GestureDetector(
+                onTap: () => _onKeyTap(key),
+                child: Container(
+                  width: 100.w,
+                  height: 52.h,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(10.r),
+                    border: Border.all(color: Colors.grey[300]!),
+                  ),
+                  child: key == "back"
+                      ? Icon(Icons.backspace_outlined, size: 18.sp, color: AppColors.textDark)
+                      : Text(
+                          key,
+                          style: TextStyle(
+                            fontSize: 18.sp,
+                            fontWeight: FontWeight.w500,
+                            color: AppColors.textDark,
+                          ),
+                        ),
+                ),
+              );
+            }).toList(),
+          ),
+        );
+      }).toList(),
     );
   }
 }
