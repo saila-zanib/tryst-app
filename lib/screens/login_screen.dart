@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../constants/app_colors.dart';
+import '../widgets/primary_button.dart';
+import '../widgets/app_text_field.dart';
+import '../widgets/social_button.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -10,7 +13,16 @@ class LoginScreen extends StatefulWidget {
 }
 
 class _LoginScreenState extends State<LoginScreen> {
+  final _emailController = TextEditingController();
+  final _passwordController = TextEditingController();
   bool _obscurePassword = true;
+
+  @override
+  void dispose() {
+    _emailController.dispose();
+    _passwordController.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -25,7 +37,6 @@ class _LoginScreenState extends State<LoginScreen> {
               children: [
                 SizedBox(height: 8.h),
 
-                // Back arrow
                 IconButton(
                   onPressed: () => Navigator.pop(context),
                   icon: Icon(Icons.arrow_back, size: 22.sp),
@@ -33,97 +44,81 @@ class _LoginScreenState extends State<LoginScreen> {
                   alignment: Alignment.centerLeft,
                 ),
 
-                SizedBox(height: 8.h),
+                SizedBox(height: 4.h),
 
-                // Logo + heading (centered)
                 Center(
                   child: Column(
                     children: [
-                      Icon(
-                        Icons.favorite,
-                        size: 36.sp,
-                        color: AppColors.primaryLight,
+                      Image.asset(
+                        'assets/images/logo.png',
+                        width: 56.w,
+                        height: 38.h,
+                        fit: BoxFit.contain,
                       ),
                       SizedBox(height: 12.h),
                       Text(
                         "Welcome back",
                         style: TextStyle(
-                          fontSize: 22.sp,
-                          fontWeight: FontWeight.bold,
+                          fontSize: 20.67.sp,
+                          fontWeight: FontWeight.w600,
+                          letterSpacing: 1,
                           color: AppColors.textDark,
                         ),
                       ),
-                      SizedBox(height: 6.h),
+                      SizedBox(height: 4.h),
                       Text(
-                        "Login to continue your journey",
+                        "Login to continue",
                         style: TextStyle(
-                          color: AppColors.textGrey,
-                          fontSize: 13.sp,
+                          fontSize: 16.04.sp,
+                          fontWeight: FontWeight.w500,
+                          letterSpacing: 1,
+                          color: const Color(0xFF646489),
                         ),
                       ),
                     ],
                   ),
                 ),
 
-                SizedBox(height: 32.h),
+                SizedBox(height: 28.h),
 
                 Text(
                   "Email",
                   style: TextStyle(fontWeight: FontWeight.w600, fontSize: 14.sp),
                 ),
                 SizedBox(height: 8.h),
-                TextField(
-                  decoration: InputDecoration(
-                    prefixIcon: Icon(Icons.email_outlined, size: 18.sp, color: AppColors.textGrey),
-                    hintText: "Enter your email",
-                    filled: true,
-                    fillColor: Colors.grey[100],
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12.r),
-                      borderSide: BorderSide.none,
-                    ),
-                    contentPadding: EdgeInsets.symmetric(
-                      horizontal: 16.w,
-                      vertical: 14.h,
-                    ),
-                  ),
+                AppTextField(
+                  controller: _emailController,
+                  hintText: "Enter your email",
+                  prefixIconPath: 'assets/images/email_icon.png',
                 ),
-                SizedBox(height: 20.h),
+
+                SizedBox(height: 16.h),
 
                 Text(
                   "Password",
                   style: TextStyle(fontWeight: FontWeight.w600, fontSize: 14.sp),
                 ),
                 SizedBox(height: 8.h),
-                TextField(
+                AppTextField(
+                  controller: _passwordController,
+                  hintText: "Enter your password",
+                  prefixIconPath: 'assets/images/lock_icon.png',
                   obscureText: _obscurePassword,
-                  decoration: InputDecoration(
-                    prefixIcon: Icon(Icons.lock_outline, size: 18.sp, color: AppColors.textGrey),
-                    hintText: "Enter your password",
-                    filled: true,
-                    fillColor: Colors.grey[100],
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12.r),
-                      borderSide: BorderSide.none,
+                  suffixIcon: IconButton(
+                    icon: Icon(
+                      _obscurePassword ? Icons.visibility_off : Icons.visibility,
+                      size: 18.sp,
+                      color: AppColors.textGrey,
                     ),
-                    contentPadding: EdgeInsets.symmetric(
-                      horizontal: 16.w,
-                      vertical: 14.h,
-                    ),
-                    suffixIcon: IconButton(
-                      icon: Icon(
-                        _obscurePassword ? Icons.visibility_off : Icons.visibility,
-                        size: 18.sp,
-                      ),
-                      onPressed: () {
-                        setState(() {
-                          _obscurePassword = !_obscurePassword;
-                        });
-                      },
-                    ),
+                    onPressed: () {
+                      setState(() {
+                        _obscurePassword = !_obscurePassword;
+                      });
+                    },
                   ),
                 ),
-                SizedBox(height: 12.h),
+
+                SizedBox(height: 10.h),
 
                 Align(
                   alignment: Alignment.centerRight,
@@ -133,31 +128,23 @@ class _LoginScreenState extends State<LoginScreen> {
                     },
                     style: TextButton.styleFrom(padding: EdgeInsets.zero),
                     child: Text(
-                      "Forgot Password?",
-                      style: TextStyle(color: AppColors.primary, fontSize: 13.sp),
+                      "Forget Password?",
+                      style: TextStyle(
+                        color: AppColors.primary,
+                        fontSize: 13.sp,
+                        fontWeight: FontWeight.w500,
+                      ),
                     ),
                   ),
                 ),
-                SizedBox(height: 12.h),
 
-                SizedBox(
-                  width: double.infinity,
-                  child: ElevatedButton(
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: AppColors.primary,
-                      padding: EdgeInsets.symmetric(vertical: 16.h),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(30.r),
-                      ),
-                    ),
-                    onPressed: () {
-                      // TODO: Handle login
-                    },
-                    child: Text(
-                      "Log in",
-                      style: TextStyle(color: Colors.white, fontSize: 16.sp, fontWeight: FontWeight.w600),
-                    ),
-                  ),
+                SizedBox(height: 16.h),
+
+                PrimaryButton(
+                  label: "Log in",
+                  onPressed: () {
+                    // TODO: Handle login
+                  },
                 ),
 
                 SizedBox(height: 20.h),
@@ -165,38 +152,56 @@ class _LoginScreenState extends State<LoginScreen> {
                 Center(
                   child: Text(
                     "Or continue with",
-                    style: TextStyle(color: AppColors.textGrey, fontSize: 13.sp),
+                    style: TextStyle(
+                      color: AppColors.textGrey,
+                      fontSize: 13.sp,
+                    ),
                   ),
                 ),
-                SizedBox(height: 16.h),
 
-                // Apple + Google buttons
+                SizedBox(height: 14.h),
+
                 Row(
                   children: [
-                    Expanded(child: _socialButton(icon: Icons.apple, label: "Apple")),
+                    Expanded(
+                      child: SocialButton(
+                        iconPath: 'assets/images/apple_icon.png',
+                        label: "Apple",
+                        onPressed: () {},
+                      ),
+                    ),
                     SizedBox(width: 12.w),
-                    Expanded(child: _socialButton(icon: Icons.g_mobiledata, label: "Google")),
+                    Expanded(
+                      child: SocialButton(
+                        iconPath: 'assets/images/google_icon.png',
+                        label: "Google",
+                        onPressed: () {},
+                      ),
+                    ),
                   ],
                 ),
 
-                SizedBox(height: 20.h),
+                SizedBox(height: 18.h),
 
                 Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     Text(
-                      "Don't have an account? ",
-                      style: TextStyle(color: AppColors.textGrey, fontSize: 13.sp),
+                      "Already have an account? ",
+                      style: TextStyle(
+                        color: AppColors.textGrey,
+                        fontSize: 13.sp,
+                      ),
                     ),
                     GestureDetector(
                       onTap: () {
-                        // TODO: Navigate to Create Account
+                        // TODO: Navigate to Sign in
                       },
                       child: Text(
-                        "Sign up",
+                        "Sign in",
                         style: TextStyle(
                           color: AppColors.primary,
-                          fontWeight: FontWeight.bold,
+                          fontWeight: FontWeight.w600,
                           fontSize: 13.sp,
                         ),
                       ),
@@ -208,25 +213,6 @@ class _LoginScreenState extends State<LoginScreen> {
             ),
           ),
         ),
-      ),
-    );
-  }
-
-  Widget _socialButton({required IconData icon, required String label}) {
-    return Container(
-      height: 48.h,
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(30.r),
-        border: Border.all(color: Colors.grey[300]!),
-      ),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Icon(icon, size: 20.sp, color: AppColors.textDark),
-          SizedBox(width: 6.w),
-          Text(label, style: TextStyle(fontSize: 14.sp, color: AppColors.textDark)),
-        ],
       ),
     );
   }

@@ -1,68 +1,107 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../constants/app_colors.dart';
+import '../widgets/primary_button.dart';
+import '../widgets/app_text_field.dart';
 
-class ForgotPasswordScreen extends StatelessWidget {
+class ForgotPasswordScreen extends StatefulWidget {
   const ForgotPasswordScreen({super.key});
+
+  @override
+  State<ForgotPasswordScreen> createState() => _ForgotPasswordScreenState();
+}
+
+class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
+  final _emailController = TextEditingController();
+
+  @override
+  void dispose() {
+    _emailController.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: const Color(0xFFF7F6F9),
       body: SafeArea(
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 24),
+          padding: EdgeInsets.symmetric(horizontal: 26.w),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const SizedBox(height: 10),
-              IconButton(
-                icon: const Icon(Icons.arrow_back),
-                onPressed: () {
-                  Navigator.pop(context);
-                },
-              ),
-              const SizedBox(height: 20),
-              const Text(
-                "Forgot Password?",
-                style: TextStyle(fontSize: 26, fontWeight: FontWeight.bold),
-              ),
-              const SizedBox(height: 8),
-              Text(
-                "Enter your email to reset your password",
-                style: TextStyle(color: AppColors.textGrey, fontSize: 14),
-              ),
-              const SizedBox(height: 32),
+              SizedBox(height: 8.h),
 
-              const Text("Email", style: TextStyle(fontWeight: FontWeight.w600)),
-              const SizedBox(height: 8),
-              TextField(
-                decoration: InputDecoration(
-                  hintText: "Enter your email",
-                  filled: true,
-                  fillColor: Colors.grey[100],
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
-                    borderSide: BorderSide.none,
-                  ),
-                  contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-                ),
+              IconButton(
+                onPressed: () => Navigator.pop(context),
+                icon: Icon(Icons.arrow_back, size: 22.sp),
+                padding: EdgeInsets.zero,
+                alignment: Alignment.centerLeft,
               ),
-              const SizedBox(height: 30),
+
+              SizedBox(height: 20.h),
 
               SizedBox(
-                width: double.infinity,
-                child: ElevatedButton(
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.primary,
-                    padding: const EdgeInsets.symmetric(vertical: 16),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
-                  ),
-                  onPressed: () {
-                    // TODO: Send reset link / navigate to Reset Password
-                  },
-                  child: const Text("Send Reset Link", style: TextStyle(color: Colors.white, fontSize: 16)),
+                width: 327.w,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      "Forgot Password",
+                      style: TextStyle(
+                        fontSize: 20.67.sp,
+                        fontWeight: FontWeight.w600,
+                        color: AppColors.textDark,
+                      ),
+                    ),
+                    SizedBox(height: 8.h),
+                    Text(
+                      "Enter your email to reset your password",
+                      style: TextStyle(
+                        fontSize: 14.sp,
+                        fontWeight: FontWeight.w500,
+                        color: const Color(0xFF646489),
+                      ),
+                    ),
+                    SizedBox(height: 32.h),
+                    AppTextField(
+                      controller: _emailController,
+                      hintText: "Email Address",
+                      prefixIconPath: 'assets/images/email_icon.png',
+                    ),
+                  ],
                 ),
               ),
+
+              const Spacer(),
+
+              SizedBox(
+                width: 327.w,
+                child: PrimaryButton(
+                  label: "Send OTP",
+                  onPressed: () {
+                    // TODO: Send OTP and navigate to OTP screen
+                  },
+                ),
+              ),
+
+              SizedBox(height: 20.h),
+
+              Center(
+                child: GestureDetector(
+                  onTap: () => Navigator.pop(context),
+                  child: Text(
+                    "Back to login",
+                    style: TextStyle(
+                      color: AppColors.primary,
+                      fontWeight: FontWeight.w600,
+                      fontSize: 14.sp,
+                    ),
+                  ),
+                ),
+              ),
+
+              SizedBox(height: 24.h),
             ],
           ),
         ),

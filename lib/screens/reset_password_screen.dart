@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../constants/app_colors.dart';
+import '../widgets/primary_button.dart';
+import '../widgets/app_text_field.dart';
 
 class ResetPasswordScreen extends StatefulWidget {
   const ResetPasswordScreen({super.key});
@@ -9,94 +12,106 @@ class ResetPasswordScreen extends StatefulWidget {
 }
 
 class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
-  bool _obscureNew = true;
-  bool _obscureConfirm = true;
+  final _passwordController = TextEditingController();
+  final _confirmPasswordController = TextEditingController();
+
+  @override
+  void dispose() {
+    _passwordController.dispose();
+    _confirmPasswordController.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: const Color(0xFFF7F6F9),
       body: SafeArea(
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 24),
+          padding: EdgeInsets.symmetric(horizontal: 26.w),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const SizedBox(height: 10),
+              SizedBox(height: 8.h),
+
               IconButton(
-                icon: const Icon(Icons.arrow_back),
-                onPressed: () {
-                  Navigator.pop(context);
-                },
+                onPressed: () => Navigator.pop(context),
+                icon: Icon(Icons.arrow_back, size: 22.sp),
+                padding: EdgeInsets.zero,
+                alignment: Alignment.centerLeft,
               ),
-              const SizedBox(height: 20),
-              const Text(
-                "Reset Password",
-                style: TextStyle(fontSize: 26, fontWeight: FontWeight.bold),
-              ),
-              const SizedBox(height: 8),
-              Text(
-                "Create a new password for your account",
-                style: TextStyle(color: AppColors.textGrey, fontSize: 14),
-              ),
-              const SizedBox(height: 32),
 
-              const Text("New Password", style: TextStyle(fontWeight: FontWeight.w600)),
-              const SizedBox(height: 8),
-              TextField(
-                obscureText: _obscureNew,
-                decoration: InputDecoration(
-                  hintText: "Enter new password",
-                  filled: true,
-                  fillColor: Colors.grey[100],
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
-                    borderSide: BorderSide.none,
-                  ),
-                  contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-                  suffixIcon: IconButton(
-                    icon: Icon(_obscureNew ? Icons.visibility_off : Icons.visibility),
-                    onPressed: () => setState(() => _obscureNew = !_obscureNew),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 20),
-
-              const Text("Confirm Password", style: TextStyle(fontWeight: FontWeight.w600)),
-              const SizedBox(height: 8),
-              TextField(
-                obscureText: _obscureConfirm,
-                decoration: InputDecoration(
-                  hintText: "Confirm new password",
-                  filled: true,
-                  fillColor: Colors.grey[100],
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
-                    borderSide: BorderSide.none,
-                  ),
-                  contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-                  suffixIcon: IconButton(
-                    icon: Icon(_obscureConfirm ? Icons.visibility_off : Icons.visibility),
-                    onPressed: () => setState(() => _obscureConfirm = !_obscureConfirm),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 30),
+              SizedBox(height: 20.h),
 
               SizedBox(
-                width: double.infinity,
-                child: ElevatedButton(
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.primary,
-                    padding: const EdgeInsets.symmetric(vertical: 16),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
-                  ),
-                  onPressed: () {
-                    // TODO: Save new password / navigate to Password Successfully
-                  },
-                  child: const Text("Reset Password", style: TextStyle(color: Colors.white, fontSize: 16)),
+                width: 327.w,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      "Reset Password",
+                      style: TextStyle(
+                        fontSize: 20.67.sp,
+                        fontWeight: FontWeight.w600,
+                        color: AppColors.textDark,
+                      ),
+                    ),
+                    SizedBox(height: 8.h),
+                    Text(
+                      "Enter your new password below to reset your password.",
+                      style: TextStyle(
+                        fontSize: 14.sp,
+                        fontWeight: FontWeight.w500,
+                        color: const Color(0xFF646489),
+                      ),
+                    ),
+                    SizedBox(height: 32.h),
+                    AppTextField(
+                      controller: _passwordController,
+                      hintText: "Enter new password",
+                      prefixIconPath: 'assets/images/lock_icon.png',
+                      obscureText: true,
+                    ),
+                    SizedBox(height: 16.h),
+                    AppTextField(
+                      controller: _confirmPasswordController,
+                      hintText: "Confirm new password",
+                      prefixIconPath: 'assets/images/lock_icon.png',
+                      obscureText: true,
+                    ),
+                  ],
                 ),
               ),
+
+              const Spacer(),
+
+              SizedBox(
+                width: 327.w,
+                child: PrimaryButton(
+                  label: "Reset password",
+                  onPressed: () {
+                    // TODO: Reset password and navigate to success screen
+                  },
+                ),
+              ),
+
+              SizedBox(height: 20.h),
+
+              Center(
+                child: GestureDetector(
+                  onTap: () => Navigator.pop(context),
+                  child: Text(
+                    "Back to login",
+                    style: TextStyle(
+                      color: AppColors.primary,
+                      fontWeight: FontWeight.w600,
+                      fontSize: 14.sp,
+                    ),
+                  ),
+                ),
+              ),
+
+              SizedBox(height: 24.h),
             ],
           ),
         ),

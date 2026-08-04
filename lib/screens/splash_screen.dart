@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../constants/app_colors.dart';
 
 class SplashScreen extends StatelessWidget {
@@ -16,61 +17,56 @@ class SplashScreen extends StatelessWidget {
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    SizedBox(
-                      width: 60,
-                      height: 50,
-                      child: Stack(
-                        children: [
-                          Positioned(
-                            left: 0,
-                            child: Icon(Icons.favorite, size: 40, color: AppColors.primaryDark),
-                          ),
-                          Positioned(
-                            left: 20,
-                            child: Icon(Icons.favorite, size: 40, color: AppColors.primaryLight),
-                          ),
-                        ],
-                      ),
+                    Image.asset(
+                      'assets/images/logo.png',
+                      width: 64.w,
+                      height: 43.h,
+                      fit: BoxFit.contain,
                     ),
-                    const SizedBox(height: 16),
-                    const Text(
+                    SizedBox(height: 16.h),
+                    Text(
                       "TRYST",
                       style: TextStyle(
-                        fontSize: 28,
-                        fontWeight: FontWeight.bold,
-                        letterSpacing: 2,
+                        fontSize: 45.32.sp,
+                        fontWeight: FontWeight.w600,
+                        letterSpacing: 1,
                         color: AppColors.textDark,
                       ),
                     ),
-                    const SizedBox(height: 8),
+                    SizedBox(height: 8.h),
                     Text(
                       "Connect. Chat. Belong.",
-                      style: TextStyle(fontSize: 14, color: AppColors.textGrey),
+                      style: TextStyle(
+                        fontSize: 16.04.sp,
+                        fontWeight: FontWeight.w500,
+                        letterSpacing: 1,
+                        color: const Color(0xFF646489),
+                      ),
                     ),
                   ],
                 ),
               ),
             ),
             Padding(
-              padding: const EdgeInsets.only(bottom: 40),
+              padding: EdgeInsets.only(bottom: 40.h),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Container(
-                    width: 40,
-                    height: 4,
+                    width: 24.w,
+                    height: 4.h,
                     decoration: BoxDecoration(
                       color: AppColors.primary,
-                      borderRadius: BorderRadius.circular(2),
+                      borderRadius: BorderRadius.circular(2.r),
                     ),
                   ),
-                  const SizedBox(width: 6),
+                  SizedBox(width: 6.w),
                   Container(
-                    width: 20,
-                    height: 4,
+                    width: 8.w,
+                    height: 4.h,
                     decoration: BoxDecoration(
                       color: Colors.grey[300],
-                      borderRadius: BorderRadius.circular(2),
+                      borderRadius: BorderRadius.circular(2.r),
                     ),
                   ),
                 ],
