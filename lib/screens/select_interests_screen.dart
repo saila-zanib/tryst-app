@@ -3,6 +3,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import '../constants/app_colors.dart';
 import '../widgets/primary_button.dart';
+import 'login_screen.dart';
 
 class SelectInterestsScreen extends StatefulWidget {
   const SelectInterestsScreen({super.key});
@@ -151,7 +152,13 @@ class _SelectInterestsScreenState extends State<SelectInterestsScreen> {
               PrimaryButton(
                 label: "Continue",
                 onPressed: () {
-                  // TODO: Navigate to next screen
+                  Navigator.pushAndRemoveUntil(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => const LoginScreen(),
+                    ),
+                    (route) => false,
+                  );
                 },
               ),
 

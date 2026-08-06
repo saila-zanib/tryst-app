@@ -3,6 +3,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import '../constants/app_colors.dart';
 import '../widgets/primary_button.dart';
+import 'select_interests_screen.dart';
 
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
@@ -84,7 +85,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
                 SizedBox(height: 24.h),
 
-                // Profile photo SVG
                 Center(
                   child: SvgPicture.asset(
                     'assets/icons/profile_avatar.svg',
@@ -95,7 +95,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
                 SizedBox(height: 24.h),
 
-                // Full Name
                 Text(
                   "Full Name",
                   style: TextStyle(
@@ -107,8 +106,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 SizedBox(height: 6.h),
                 TextField(
                   controller: _nameController,
-                  style:
-                      TextStyle(fontSize: 14.sp, color: AppColors.textDark),
+                  style: TextStyle(fontSize: 14.sp, color: AppColors.textDark),
                   decoration: InputDecoration(
                     hintText: "Enter your full name",
                     hintStyle: TextStyle(
@@ -126,7 +124,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
                 SizedBox(height: 16.h),
 
-                // Username
                 Text(
                   "Username",
                   style: TextStyle(
@@ -138,8 +135,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 SizedBox(height: 6.h),
                 TextField(
                   controller: _usernameController,
-                  style:
-                      TextStyle(fontSize: 14.sp, color: AppColors.textDark),
+                  style: TextStyle(fontSize: 14.sp, color: AppColors.textDark),
                   decoration: InputDecoration(
                     hintText: "Enter username",
                     hintStyle: TextStyle(
@@ -157,7 +153,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
                 SizedBox(height: 16.h),
 
-                // Bio
                 Text(
                   "Bio (optional)",
                   style: TextStyle(
@@ -209,7 +204,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 PrimaryButton(
                   label: "Continue",
                   onPressed: () {
-                    // TODO: Navigate to Select Interests
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => const SelectInterestsScreen(),
+                      ),
+                    );
                   },
                 ),
 

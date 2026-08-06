@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../constants/app_colors.dart';
 import '../widgets/primary_button.dart';
-import 'login_screen.dart';
+import 'profile_screen.dart';
 
 class VerificationSuccessScreen extends StatelessWidget {
   const VerificationSuccessScreen({super.key});
@@ -10,7 +10,7 @@ class VerificationSuccessScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF7F6F9),
+      backgroundColor: AppColors.background,
       body: SafeArea(
         child: Padding(
           padding: EdgeInsets.symmetric(horizontal: 26.w),
@@ -38,27 +38,49 @@ class VerificationSuccessScreen extends StatelessWidget {
                     Positioned(
                       top: 10.h,
                       left: 25.w,
-                      child: Image.asset('assets/images/sparkle.png', width: 14.w),
+                      child: Image.asset('assets/images/sparkle.png',
+                          width: 14.w),
                     ),
                     Positioned(
                       top: 25.h,
                       right: 15.w,
-                      child: Image.asset('assets/images/sparkle.png', width: 10.w),
+                      child: Image.asset('assets/images/sparkle.png',
+                          width: 10.w),
                     ),
                     Positioned(
                       bottom: 15.h,
                       left: 15.w,
-                      child: Image.asset('assets/images/sparkle.png', width: 12.w),
+                      child: Image.asset('assets/images/sparkle.png',
+                          width: 12.w),
                     ),
                     Positioned(
                       bottom: 25.h,
                       right: 20.w,
-                      child: Image.asset('assets/images/sparkle.png', width: 16.w),
+                      child: Image.asset('assets/images/sparkle.png',
+                          width: 16.w),
                     ),
-                    Image.asset(
-                      'assets/images/success_icon.png',
-                      width: 90.w,
-                      height: 90.w,
+                    Container(
+                      width: 100.w,
+                      height: 100.w,
+                      decoration: BoxDecoration(
+                        color: AppColors.primaryLight.withAlpha(76),
+                        shape: BoxShape.circle,
+                      ),
+                      child: Center(
+                        child: Container(
+                          width: 80.w,
+                          height: 80.w,
+                          decoration: BoxDecoration(
+                            color: AppColors.primaryLight,
+                            shape: BoxShape.circle,
+                          ),
+                          child: Icon(
+                            Icons.check,
+                            color: Colors.white,
+                            size: 36.sp,
+                          ),
+                        ),
+                      ),
                     ),
                   ],
                 ),
@@ -98,7 +120,7 @@ class VerificationSuccessScreen extends StatelessWidget {
                     Navigator.pushAndRemoveUntil(
                       context,
                       MaterialPageRoute(
-                        builder: (context) => const LoginScreen(),
+                        builder: (context) => const ProfileScreen(),
                       ),
                       (route) => false,
                     );
