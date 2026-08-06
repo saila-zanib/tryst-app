@@ -3,6 +3,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../constants/app_colors.dart';
 import '../widgets/primary_button.dart';
 import '../widgets/app_text_field.dart';
+import 'reset_password_screen.dart';
 
 class ForgotPasswordScreen extends StatefulWidget {
   const ForgotPasswordScreen({super.key});
@@ -67,7 +68,8 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                     AppTextField(
                       controller: _emailController,
                       hintText: "Email Address",
-                      prefixIconPath: 'assets/images/email_icon.png',
+                      prefixIconPath: 'assets/icons/email_icon.svg',
+                      isSvg: true,
                     ),
                   ],
                 ),
@@ -80,7 +82,12 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                 child: PrimaryButton(
                   label: "Send OTP",
                   onPressed: () {
-                    // TODO: Send OTP and navigate to OTP screen
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => const ResetPasswordScreen(),
+                      ),
+                    );
                   },
                 ),
               ),

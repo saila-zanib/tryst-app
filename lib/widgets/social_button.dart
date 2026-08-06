@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import '../constants/app_colors.dart';
 
 class SocialButton extends StatelessWidget {
@@ -30,12 +31,10 @@ class SocialButton extends StatelessWidget {
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Image.asset(
-              iconPath,
-              width: 24.w,
-              height: 24.w,
-              fit: BoxFit.contain,
-            ),
+            iconPath.endsWith('.svg')
+                ? SvgPicture.asset(iconPath, width: 22.w, height: 22.w)
+                : Image.asset(iconPath,
+                    width: 22.w, height: 22.w, fit: BoxFit.contain),
             SizedBox(width: 8.w),
             Text(
               label,

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'screens/otp_verification_screen.dart';
+import 'screens/splash_screen.dart';
 
 void main() {
   runApp(const MyApp());
@@ -8,7 +8,6 @@ void main() {
 
 class MyApp extends StatelessWidget {
   const MyApp({super.key});
-
   @override
   Widget build(BuildContext context) {
     return ScreenUtilInit(
@@ -19,13 +18,11 @@ class MyApp extends StatelessWidget {
         return MaterialApp(
           debugShowCheckedModeBanner: false,
           title: 'TRYST',
-          theme: ThemeData(
-            fontFamily: 'Inter',
-          ),
+          theme: ThemeData(fontFamily: 'Inter'),
           home: child,
         );
       },
-      child: const OtpVerificationScreen(),
+      child: const SplashScreen(),
     );
   }
 }

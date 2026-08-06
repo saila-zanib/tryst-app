@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import '../constants/app_colors.dart';
 
 class AppTextField extends StatelessWidget {
@@ -10,6 +11,7 @@ class AppTextField extends StatelessWidget {
   final Widget? suffixIcon;
   final Color fillColor;
   final bool showBorder;
+  final bool isSvg;
 
   const AppTextField({
     super.key,
@@ -20,6 +22,7 @@ class AppTextField extends StatelessWidget {
     this.suffixIcon,
     this.fillColor = const Color(0xFFF5F5F7),
     this.showBorder = false,
+    this.isSvg = false,
   });
 
   @override
@@ -31,7 +34,17 @@ class AppTextField extends StatelessWidget {
       decoration: InputDecoration(
         prefixIcon: Padding(
           padding: EdgeInsets.all(14.w),
-          child: Image.asset(prefixIconPath, width: 20.w, height: 20.w),
+          child: isSvg
+              ? SvgPicture.asset(
+                  prefixIconPath,
+                  width: 20.w,
+                  height: 20.w,
+                  colorFilter: ColorFilter.mode(
+                    AppColors.textGrey,
+                    BlendMode.srcIn,
+                  ),
+                )
+              : Image.asset(prefixIconPath, width: 20.w, height: 20.w),
         ),
         suffixIcon: suffixIcon,
         hintText: hintText,
@@ -56,7 +69,8 @@ class AppTextField extends StatelessWidget {
               ? BorderSide(color: AppColors.primary)
               : BorderSide.none,
         ),
-        contentPadding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 14.h),
+        contentPadding:
+            EdgeInsets.symmetric(horizontal: 16.w, vertical: 14.h),
       ),
     );
   }

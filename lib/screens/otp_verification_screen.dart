@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../constants/app_colors.dart';
+import 'verification_success_screen.dart';
 
 class OtpVerificationScreen extends StatefulWidget {
   const OtpVerificationScreen({super.key});
@@ -20,6 +21,14 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
         }
       } else if (_otp.length < 6) {
         _otp += value;
+        if (_otp.length == 6) {
+          Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (context) => const VerificationSuccessScreen(),
+            ),
+          );
+        }
       }
     });
   }
@@ -131,9 +140,7 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
                     ),
                     SizedBox(height: 2.h),
                     GestureDetector(
-                      onTap: () {
-                        // TODO: Resend code
-                      },
+                      onTap: () {},
                       child: Text(
                         "Resend Code",
                         style: TextStyle(
@@ -186,7 +193,8 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
                     border: Border.all(color: Colors.grey[300]!),
                   ),
                   child: key == "back"
-                      ? Icon(Icons.backspace_outlined, size: 18.sp, color: AppColors.textDark)
+                      ? Icon(Icons.backspace_outlined,
+                          size: 18.sp, color: AppColors.textDark)
                       : Text(
                           key,
                           style: TextStyle(

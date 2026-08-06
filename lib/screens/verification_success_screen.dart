@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../constants/app_colors.dart';
+import '../widgets/primary_button.dart';
+import 'login_screen.dart';
 
 class VerificationSuccessScreen extends StatelessWidget {
   const VerificationSuccessScreen({super.key});
@@ -7,50 +10,103 @@ class VerificationSuccessScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: const Color(0xFFF7F6F9),
       body: SafeArea(
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 24),
+          padding: EdgeInsets.symmetric(horizontal: 26.w),
           child: Column(
             children: [
-              const Spacer(),
-              Container(
-                width: 100,
-                height: 100,
-                decoration: BoxDecoration(
-                  color: AppColors.primary.withOpacity(0.15),
-                  shape: BoxShape.circle,
+              SizedBox(height: 8.h),
+
+              Align(
+                alignment: Alignment.centerLeft,
+                child: IconButton(
+                  onPressed: () => Navigator.pop(context),
+                  icon: Icon(Icons.arrow_back, size: 22.sp),
+                  padding: EdgeInsets.zero,
                 ),
-                child: Icon(Icons.check_circle, color: AppColors.primary, size: 60),
               ),
-              const SizedBox(height: 24),
-              const Text(
-                "Account Verified Successfully",
-                textAlign: TextAlign.center,
-                style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
-              ),
-              const SizedBox(height: 12),
-              Text(
-                "Your account has been verified. Let's set up your profile to get started.",
-                textAlign: TextAlign.center,
-                style: TextStyle(color: AppColors.textGrey, fontSize: 14),
-              ),
+
               const Spacer(),
+
               SizedBox(
-                width: double.infinity,
-                child: ElevatedButton(
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.primary,
-                    padding: const EdgeInsets.symmetric(vertical: 16),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
-                  ),
-                  onPressed: () {
-                    // TODO: Navigate to Profile setup
-                  },
-                  child: const Text("Continue", style: TextStyle(color: Colors.white, fontSize: 16)),
+                width: 160.w,
+                height: 160.w,
+                child: Stack(
+                  alignment: Alignment.center,
+                  children: [
+                    Positioned(
+                      top: 10.h,
+                      left: 25.w,
+                      child: Image.asset('assets/images/sparkle.png', width: 14.w),
+                    ),
+                    Positioned(
+                      top: 25.h,
+                      right: 15.w,
+                      child: Image.asset('assets/images/sparkle.png', width: 10.w),
+                    ),
+                    Positioned(
+                      bottom: 15.h,
+                      left: 15.w,
+                      child: Image.asset('assets/images/sparkle.png', width: 12.w),
+                    ),
+                    Positioned(
+                      bottom: 25.h,
+                      right: 20.w,
+                      child: Image.asset('assets/images/sparkle.png', width: 16.w),
+                    ),
+                    Image.asset(
+                      'assets/images/success_icon.png',
+                      width: 90.w,
+                      height: 90.w,
+                    ),
+                  ],
                 ),
               ),
-              const SizedBox(height: 20),
+
+              SizedBox(height: 24.h),
+
+              Text(
+                "Account Verified\nSuccessfully",
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontSize: 20.67.sp,
+                  fontWeight: FontWeight.w600,
+                  color: AppColors.textDark,
+                ),
+              ),
+
+              SizedBox(height: 8.h),
+
+              Text(
+                "Your account has been\nverified successfully.",
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontSize: 14.sp,
+                  fontWeight: FontWeight.w500,
+                  color: const Color(0xFF646489),
+                ),
+              ),
+
+              const Spacer(),
+
+              SizedBox(
+                width: 327.w,
+                child: PrimaryButton(
+                  label: "Continue",
+                  onPressed: () {
+                    Navigator.pushAndRemoveUntil(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => const LoginScreen(),
+                      ),
+                      (route) => false,
+                    );
+                  },
+                ),
+              ),
+
+              SizedBox(height: 24.h),
             ],
           ),
         ),

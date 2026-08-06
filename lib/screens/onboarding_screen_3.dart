@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../constants/app_colors.dart';
 import '../widgets/primary_button.dart';
+import 'login_screen.dart';
 
 class OnboardingScreen3 extends StatelessWidget {
   const OnboardingScreen3({super.key});
@@ -11,7 +12,6 @@ class OnboardingScreen3 extends StatelessWidget {
     return Scaffold(
       body: Stack(
         children: [
-          // Background image
           Positioned.fill(
             child: Image.asset(
               'assets/images/onboarding_3.png',
@@ -19,7 +19,6 @@ class OnboardingScreen3 extends StatelessWidget {
             ),
           ),
 
-          // Top gradient overlay
           Positioned(
             top: 0,
             left: 0,
@@ -39,7 +38,6 @@ class OnboardingScreen3 extends StatelessWidget {
             ),
           ),
 
-          // Bottom gradient overlay
           Positioned(
             bottom: 0,
             left: 0,
@@ -59,7 +57,6 @@ class OnboardingScreen3 extends StatelessWidget {
             ),
           ),
 
-          // Heading + subtitle
           Positioned(
             top: 60.h,
             left: 24.w,
@@ -97,7 +94,6 @@ class OnboardingScreen3 extends StatelessWidget {
             ),
           ),
 
-          // Buttons
           Positioned(
             bottom: 40.h,
             left: 24.w,
@@ -107,7 +103,12 @@ class OnboardingScreen3 extends StatelessWidget {
                 PrimaryButton(
                   label: "Continue",
                   onPressed: () {
-                    // TODO: Navigate to Login
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => const LoginScreen(),
+                      ),
+                    );
                   },
                 ),
                 SizedBox(height: 12.h),
@@ -123,7 +124,12 @@ class OnboardingScreen3 extends StatelessWidget {
                       ),
                     ),
                     onPressed: () {
-                      // TODO: Skip to Login
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => const LoginScreen(),
+                        ),
+                      );
                     },
                     child: Text(
                       "Skip",

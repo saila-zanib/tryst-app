@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import '../constants/app_colors.dart';
 import '../widgets/primary_button.dart';
 import '../widgets/app_text_field.dart';
 import '../widgets/social_button.dart';
+import 'otp_verification_screen.dart';
+import 'login_screen.dart';
 
 class CreateAccountScreen extends StatefulWidget {
   const CreateAccountScreen({super.key});
@@ -55,11 +58,10 @@ class _CreateAccountScreenState extends State<CreateAccountScreen> {
                 Center(
                   child: Column(
                     children: [
-                      Image.asset(
-                        'assets/images/logo.png',
+                      SvgPicture.asset(
+                        'assets/icons/logo_icon.svg',
                         width: 56.w,
                         height: 38.h,
-                        fit: BoxFit.contain,
                       ),
                       SizedBox(height: 12.h),
                       Text(
@@ -88,7 +90,8 @@ class _CreateAccountScreenState extends State<CreateAccountScreen> {
                 AppTextField(
                   controller: _nameController,
                   hintText: "Full Name",
-                  prefixIconPath: 'assets/images/person_icon.png',
+                  prefixIconPath: 'assets/icons/person_icon.svg',
+                  isSvg: true,
                 ),
 
                 SizedBox(height: 14.h),
@@ -96,7 +99,8 @@ class _CreateAccountScreenState extends State<CreateAccountScreen> {
                 AppTextField(
                   controller: _emailController,
                   hintText: "Email Address",
-                  prefixIconPath: 'assets/images/email_icon.png',
+                  prefixIconPath: 'assets/icons/email_icon.svg',
+                  isSvg: true,
                 ),
 
                 SizedBox(height: 14.h),
@@ -104,11 +108,14 @@ class _CreateAccountScreenState extends State<CreateAccountScreen> {
                 AppTextField(
                   controller: _passwordController,
                   hintText: "Password",
-                  prefixIconPath: 'assets/images/lock_icon.png',
+                  prefixIconPath: 'assets/icons/lock_icon.svg',
+                  isSvg: true,
                   obscureText: _obscurePassword,
                   suffixIcon: IconButton(
                     icon: Icon(
-                      _obscurePassword ? Icons.visibility_off : Icons.visibility,
+                      _obscurePassword
+                          ? Icons.visibility_off
+                          : Icons.visibility,
                       size: 18.sp,
                       color: AppColors.textGrey,
                     ),
@@ -125,7 +132,8 @@ class _CreateAccountScreenState extends State<CreateAccountScreen> {
                 AppTextField(
                   controller: _confirmPasswordController,
                   hintText: "Confirm Password",
-                  prefixIconPath: 'assets/images/lock_icon.png',
+                  prefixIconPath: 'assets/icons/lock_icon.svg',
+                  isSvg: true,
                   obscureText: _obscureConfirmPassword,
                   suffixIcon: IconButton(
                     icon: Icon(
@@ -154,7 +162,8 @@ class _CreateAccountScreenState extends State<CreateAccountScreen> {
                       child: Checkbox(
                         value: _agreedToTerms,
                         activeColor: AppColors.primary,
-                        materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                        materialTapTargetSize:
+                            MaterialTapTargetSize.shrinkWrap,
                         onChanged: (value) {
                           setState(() {
                             _agreedToTerms = value ?? false;
@@ -193,7 +202,12 @@ class _CreateAccountScreenState extends State<CreateAccountScreen> {
                 PrimaryButton(
                   label: "Create Account",
                   onPressed: () {
-                    // TODO: Handle account creation
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => const OtpVerificationScreen(),
+                      ),
+                    );
                   },
                 ),
 
@@ -215,7 +229,7 @@ class _CreateAccountScreenState extends State<CreateAccountScreen> {
                   children: [
                     Expanded(
                       child: SocialButton(
-                        iconPath: 'assets/images/apple_icon.png',
+                        iconPath: 'assets/icons/apple_icon.svg',
                         label: "Apple",
                         onPressed: () {},
                       ),
@@ -223,7 +237,7 @@ class _CreateAccountScreenState extends State<CreateAccountScreen> {
                     SizedBox(width: 12.w),
                     Expanded(
                       child: SocialButton(
-                        iconPath: 'assets/images/google_icon.png',
+                        iconPath: 'assets/icons/google_icon.svg',
                         label: "Google",
                         onPressed: () {},
                       ),

@@ -3,6 +3,8 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../constants/app_colors.dart';
 import '../widgets/primary_button.dart';
 import '../widgets/app_text_field.dart';
+import 'password_success_screen.dart';
+import 'login_screen.dart';
 
 class ResetPasswordScreen extends StatefulWidget {
   const ResetPasswordScreen({super.key});
@@ -69,7 +71,8 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
                     AppTextField(
                       controller: _passwordController,
                       hintText: "Enter new password",
-                      prefixIconPath: 'assets/images/lock_icon.png',
+                      prefixIconPath: 'assets/icons/lock_icon.svg',
+                      isSvg: true,
                       obscureText: true,
                       fillColor: Colors.white,
                       showBorder: true,
@@ -78,7 +81,8 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
                     AppTextField(
                       controller: _confirmPasswordController,
                       hintText: "Confirm new password",
-                      prefixIconPath: 'assets/images/lock_icon.png',
+                      prefixIconPath: 'assets/icons/lock_icon.svg',
+                      isSvg: true,
                       obscureText: true,
                       fillColor: Colors.white,
                       showBorder: true,
@@ -94,7 +98,12 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
                 child: PrimaryButton(
                   label: "Reset password",
                   onPressed: () {
-                    // TODO: Reset password and navigate to success screen
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => const PasswordSuccessScreen(),
+                      ),
+                    );
                   },
                 ),
               ),
@@ -103,7 +112,15 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
 
               Center(
                 child: GestureDetector(
-                  onTap: () => Navigator.pop(context),
+                  onTap: () {
+                    Navigator.pushAndRemoveUntil(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => const LoginScreen(),
+                      ),
+                      (route) => false,
+                    );
+                  },
                   child: Text(
                     "Back to login",
                     style: TextStyle(

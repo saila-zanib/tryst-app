@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import '../constants/app_colors.dart';
 import '../widgets/primary_button.dart';
 import '../widgets/app_text_field.dart';
 import '../widgets/social_button.dart';
+import 'forgot_password_screen.dart';
+import 'create_account_screen.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -49,11 +52,10 @@ class _LoginScreenState extends State<LoginScreen> {
                 Center(
                   child: Column(
                     children: [
-                      Image.asset(
-                        'assets/images/logo.png',
+                      SvgPicture.asset(
+                        'assets/icons/logo_icon.svg',
                         width: 56.w,
                         height: 38.h,
-                        fit: BoxFit.contain,
                       ),
                       SizedBox(height: 12.h),
                       Text(
@@ -83,30 +85,36 @@ class _LoginScreenState extends State<LoginScreen> {
 
                 Text(
                   "Email",
-                  style: TextStyle(fontWeight: FontWeight.w600, fontSize: 14.sp),
+                  style: TextStyle(
+                      fontWeight: FontWeight.w600, fontSize: 14.sp),
                 ),
                 SizedBox(height: 8.h),
                 AppTextField(
                   controller: _emailController,
                   hintText: "Enter your email",
-                  prefixIconPath: 'assets/images/email_icon.png',
+                  prefixIconPath: 'assets/icons/email_icon.svg',
+                  isSvg: true,
                 ),
 
                 SizedBox(height: 16.h),
 
                 Text(
                   "Password",
-                  style: TextStyle(fontWeight: FontWeight.w600, fontSize: 14.sp),
+                  style: TextStyle(
+                      fontWeight: FontWeight.w600, fontSize: 14.sp),
                 ),
                 SizedBox(height: 8.h),
                 AppTextField(
                   controller: _passwordController,
                   hintText: "Enter your password",
-                  prefixIconPath: 'assets/images/lock_icon.png',
+                  prefixIconPath: 'assets/icons/lock_icon.svg',
+                  isSvg: true,
                   obscureText: _obscurePassword,
                   suffixIcon: IconButton(
                     icon: Icon(
-                      _obscurePassword ? Icons.visibility_off : Icons.visibility,
+                      _obscurePassword
+                          ? Icons.visibility_off
+                          : Icons.visibility,
                       size: 18.sp,
                       color: AppColors.textGrey,
                     ),
@@ -124,7 +132,12 @@ class _LoginScreenState extends State<LoginScreen> {
                   alignment: Alignment.centerRight,
                   child: TextButton(
                     onPressed: () {
-                      // TODO: Navigate to Forgot Password
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => const ForgotPasswordScreen(),
+                        ),
+                      );
                     },
                     style: TextButton.styleFrom(padding: EdgeInsets.zero),
                     child: Text(
@@ -143,7 +156,7 @@ class _LoginScreenState extends State<LoginScreen> {
                 PrimaryButton(
                   label: "Log in",
                   onPressed: () {
-                    // TODO: Handle login
+                    // TODO: Navigate to Home screen once built
                   },
                 ),
 
@@ -165,7 +178,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   children: [
                     Expanded(
                       child: SocialButton(
-                        iconPath: 'assets/images/apple_icon.png',
+                        iconPath: 'assets/icons/apple_icon.svg',
                         label: "Apple",
                         onPressed: () {},
                       ),
@@ -173,7 +186,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     SizedBox(width: 12.w),
                     Expanded(
                       child: SocialButton(
-                        iconPath: 'assets/images/google_icon.png',
+                        iconPath: 'assets/icons/google_icon.svg',
                         label: "Google",
                         onPressed: () {},
                       ),
@@ -195,7 +208,12 @@ class _LoginScreenState extends State<LoginScreen> {
                     ),
                     GestureDetector(
                       onTap: () {
-                        // TODO: Navigate to Sign in
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (context) => const CreateAccountScreen(),
+                          ),
+                        );
                       },
                       child: Text(
                         "Sign in",
