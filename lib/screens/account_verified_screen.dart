@@ -1,14 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-
+import 'package:flutter_svg/flutter_svg.dart';
 import '../constants/app_colors.dart';
 import '../widgets/primary_button.dart';
+import 'login_screen.dart';
 
-/// Shown after a user's account/verification step succeeds.
-/// Figma frame: "Account Verified Successfully" (348.51 x 790 preview,
-/// designed against the standard 375x812 base used across the app).
-class AccountVerifiedScreen extends StatelessWidget {
-  const AccountVerifiedScreen({super.key});
+class VerificationSuccessScreen extends StatelessWidget {
+  const VerificationSuccessScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -16,93 +14,123 @@ class AccountVerifiedScreen extends StatelessWidget {
       backgroundColor: AppColors.background,
       body: SafeArea(
         child: Padding(
-          padding: EdgeInsets.symmetric(horizontal: 24.w),
+          padding: EdgeInsets.symmetric(horizontal: 26.w),
           child: Column(
             children: [
-              // Top back button
+              SizedBox(height: 8.h),
+
               Align(
                 alignment: Alignment.centerLeft,
                 child: IconButton(
-                  onPressed: () => Navigator.of(context).maybePop(),
-                  icon: Icon(
-                    Icons.arrow_back,
-                    size: 22.sp,
-                    color: AppColors.textDark,
-                  ),
+                  onPressed: () => Navigator.pop(context),
+                  icon: Icon(Icons.arrow_back, size: 22.sp),
+                  padding: EdgeInsets.zero,
                 ),
               ),
 
-              // Center content: icon, title, subtitle
-              Expanded(
-                child: Center(
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      _SuccessIcon(size: 96.w),
-                      SizedBox(height: 24.h),
-                      Text(
-                        'Account Verified\nSuccessfully',
-                        textAlign: TextAlign.center,
-                        style: TextStyle(
-                          fontSize: 20.sp,
-                          fontWeight: FontWeight.bold,
-                          color: AppColors.textDark,
-                        ),
+              const Spacer(),
+
+              SizedBox(
+                width: 160.w,
+                height: 160.w,
+                child: Stack(
+                  alignment: Alignment.center,
+                  children: [
+                    // SVG ellipse background
+                    SvgPicture.asset(
+                      'assets/icons/ellipse_18.svg',
+                      width: 160.w,
+                      height: 160.w,
+                    ),
+                    // Sparkles
+                    Positioned(
+                      top: 10.h,
+                      left: 25.w,
+                      child: Image.asset('assets/images/sparkle.png',
+                          width: 14.w),
+                    ),
+                    Positioned(
+                      top: 25.h,
+                      right: 15.w,
+                      child: Image.asset('assets/images/sparkle.png',
+                          width: 10.w),
+                    ),
+                    Positioned(
+                      bottom: 15.h,
+                      left: 15.w,
+                      child: Image.asset('assets/images/sparkle.png',
+                          width: 12.w),
+                    ),
+                    Positioned(
+                      bottom: 25.h,
+                      right: 20.w,
+                      child: Image.asset('assets/images/sparkle.png',
+                          width: 16.w),
+                    ),
+                    // Circle with checkmark
+                    Container(
+                      width: 80.w,
+                      height: 80.w,
+                      decoration: BoxDecoration(
+                        color: AppColors.primaryLight,
+                        shape: BoxShape.circle,
                       ),
-                      SizedBox(height: 8.h),
-                      Text(
-                        'Your account has been verified\nsuccessfully.',
-                        textAlign: TextAlign.center,
-                        style: TextStyle(
-                          fontSize: 13.sp,
-                          fontWeight: FontWeight.w400,
-                          color: AppColors.textGrey,
-                        ),
+                      child: Icon(
+                        Icons.check,
+                        color: Colors.white,
+                        size: 36.sp,
                       ),
-                    ],
-                  ),
+                    ),
+                  ],
                 ),
               ),
 
-              // Bottom Continue button
-              Padding(
-                padding: EdgeInsets.only(bottom: 24.h),
+              SizedBox(height: 24.h),
+
+              Text(
+                "Account Verified\nSuccessfully",
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontSize: 20.67.sp,
+                  fontWeight: FontWeight.w600,
+                  color: AppColors.textDark,
+                ),
+              ),
+
+              SizedBox(height: 8.h),
+
+              Text(
+                "Your account has been\nverified successfully.",
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontSize: 14.sp,
+                  fontWeight: FontWeight.w500,
+                  color: const Color(0xFF646489),
+                ),
+              ),
+
+              const Spacer(),
+
+              SizedBox(
+                width: 327.w,
                 child: PrimaryButton(
-                  label: 'Continue',
+                  label: "Continue",
                   onPressed: () {
-                    // TODO: navigate to next screen (e.g. Home / Profile setup)
+                    Navigator.pushAndRemoveUntil(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => const LoginScreen(),
+                      ),
+                      (route) => false,
+                    );
                   },
                 ),
               ),
+
+              SizedBox(height: 24.h),
             ],
           ),
         ),
-      ),
-    );
-  }
-}
-
-/// Circular purple check icon used on success/confirmation screens.
-/// Extracted as its own widget since this pattern (light circle bg +
-/// bold icon) is likely to repeat on other success states in the app.
-class _SuccessIcon extends StatelessWidget {
-  final double size;
-
-  const _SuccessIcon({required this.size});
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: size,
-      height: size,
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        color: AppColors.primaryLight.withOpacity(0.25),
-      ),
-      child: Icon(
-        Icons.check,
-        color: AppColors.primary,
-        size: size * 0.45,
       ),
     );
   }

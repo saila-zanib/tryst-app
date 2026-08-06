@@ -1,0 +1,224 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:flutter_svg/flutter_svg.dart';
+import '../constants/app_colors.dart';
+import '../widgets/primary_button.dart';
+
+class ProfileScreen extends StatefulWidget {
+  const ProfileScreen({super.key});
+
+  @override
+  State<ProfileScreen> createState() => _ProfileScreenState();
+}
+
+class _ProfileScreenState extends State<ProfileScreen> {
+  final _nameController = TextEditingController();
+  final _usernameController = TextEditingController();
+  final _bioController = TextEditingController();
+  int _bioLength = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    _bioController.addListener(() {
+      setState(() {
+        _bioLength = _bioController.text.length;
+      });
+    });
+  }
+
+  @override
+  void dispose() {
+    _nameController.dispose();
+    _usernameController.dispose();
+    _bioController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: AppColors.background,
+      body: SafeArea(
+        child: Padding(
+          padding: EdgeInsets.symmetric(horizontal: 24.w),
+          child: SingleChildScrollView(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                SizedBox(height: 8.h),
+
+                IconButton(
+                  onPressed: () => Navigator.pop(context),
+                  icon: Icon(Icons.arrow_back, size: 22.sp),
+                  padding: EdgeInsets.zero,
+                  alignment: Alignment.centerLeft,
+                ),
+
+                SizedBox(height: 16.h),
+
+                Center(
+                  child: Column(
+                    children: [
+                      Text(
+                        "Complete Your Profile",
+                        style: TextStyle(
+                          fontSize: 20.67.sp,
+                          fontWeight: FontWeight.w600,
+                          color: AppColors.textDark,
+                        ),
+                      ),
+                      SizedBox(height: 6.h),
+                      Text(
+                        "Add a few details to help others\nknow you better.",
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          fontSize: 13.sp,
+                          fontWeight: FontWeight.w500,
+                          color: const Color(0xFF646489),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+
+                SizedBox(height: 24.h),
+
+                // Profile photo SVG
+                Center(
+                  child: SvgPicture.asset(
+                    'assets/icons/profile_avatar.svg',
+                    width: 90.w,
+                    height: 90.w,
+                  ),
+                ),
+
+                SizedBox(height: 24.h),
+
+                // Full Name
+                Text(
+                  "Full Name",
+                  style: TextStyle(
+                    fontWeight: FontWeight.w500,
+                    fontSize: 12.94.sp,
+                    color: AppColors.textDark,
+                  ),
+                ),
+                SizedBox(height: 6.h),
+                TextField(
+                  controller: _nameController,
+                  style:
+                      TextStyle(fontSize: 14.sp, color: AppColors.textDark),
+                  decoration: InputDecoration(
+                    hintText: "Enter your full name",
+                    hintStyle: TextStyle(
+                        fontSize: 14.sp, color: AppColors.textGrey),
+                    filled: true,
+                    fillColor: Colors.grey[100],
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(12.r),
+                      borderSide: BorderSide.none,
+                    ),
+                    contentPadding: EdgeInsets.symmetric(
+                        horizontal: 16.w, vertical: 14.h),
+                  ),
+                ),
+
+                SizedBox(height: 16.h),
+
+                // Username
+                Text(
+                  "Username",
+                  style: TextStyle(
+                    fontWeight: FontWeight.w500,
+                    fontSize: 12.94.sp,
+                    color: AppColors.textDark,
+                  ),
+                ),
+                SizedBox(height: 6.h),
+                TextField(
+                  controller: _usernameController,
+                  style:
+                      TextStyle(fontSize: 14.sp, color: AppColors.textDark),
+                  decoration: InputDecoration(
+                    hintText: "Enter username",
+                    hintStyle: TextStyle(
+                        fontSize: 14.sp, color: AppColors.textGrey),
+                    filled: true,
+                    fillColor: Colors.grey[100],
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(12.r),
+                      borderSide: BorderSide.none,
+                    ),
+                    contentPadding: EdgeInsets.symmetric(
+                        horizontal: 16.w, vertical: 14.h),
+                  ),
+                ),
+
+                SizedBox(height: 16.h),
+
+                // Bio
+                Text(
+                  "Bio (optional)",
+                  style: TextStyle(
+                    fontWeight: FontWeight.w500,
+                    fontSize: 12.94.sp,
+                    color: AppColors.textDark,
+                  ),
+                ),
+                SizedBox(height: 6.h),
+                Stack(
+                  children: [
+                    TextField(
+                      controller: _bioController,
+                      maxLines: 4,
+                      maxLength: 120,
+                      style: TextStyle(
+                          fontSize: 14.sp, color: AppColors.textDark),
+                      decoration: InputDecoration(
+                        hintText: "Tell us about yourself",
+                        hintStyle: TextStyle(
+                            fontSize: 14.sp, color: AppColors.textGrey),
+                        filled: true,
+                        fillColor: Colors.grey[100],
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(12.r),
+                          borderSide: BorderSide.none,
+                        ),
+                        contentPadding: EdgeInsets.symmetric(
+                            horizontal: 16.w, vertical: 14.h),
+                        counterText: "",
+                      ),
+                    ),
+                    Positioned(
+                      bottom: 8.h,
+                      right: 12.w,
+                      child: Text(
+                        "$_bioLength/120",
+                        style: TextStyle(
+                          fontSize: 11.sp,
+                          color: AppColors.textGrey,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+
+                SizedBox(height: 24.h),
+
+                PrimaryButton(
+                  label: "Continue",
+                  onPressed: () {
+                    // TODO: Navigate to Select Interests
+                  },
+                ),
+
+                SizedBox(height: 24.h),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
