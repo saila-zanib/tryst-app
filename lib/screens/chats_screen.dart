@@ -13,6 +13,10 @@ class ChatsScreen extends StatefulWidget {
 class _ChatsScreenState extends State<ChatsScreen> {
   int _selectedTab = 0;
 
+  static const Color _navSelected = Color(0xFF512FED);
+  static const Color _navUnselected = Color(0xFF8A8AA2);
+  static const Color _timeColor = Color(0xFF9FA1AF);
+
   final List<Map<String, dynamic>> _chats = [
     {
       'name': 'Ayesha Khan',
@@ -86,8 +90,8 @@ class _ChatsScreenState extends State<ChatsScreen> {
                     onPressed: () {},
                     icon: SvgPicture.asset(
                       'assets/icons/edit_icon.svg',
-                      width: 22.w,
-                      height: 22.w,
+                      width: 18.w,
+                      height: 19.h,
                       colorFilter: ColorFilter.mode(
                         AppColors.textDark,
                         BlendMode.srcIn,
@@ -112,8 +116,8 @@ class _ChatsScreenState extends State<ChatsScreen> {
                   children: [
                     SvgPicture.asset(
                       'assets/icons/search_icon.svg',
-                      width: 20.w,
-                      height: 20.w,
+                      width: 12.w,
+                      height: 11.78.h,
                       colorFilter: ColorFilter.mode(
                         AppColors.textGrey,
                         BlendMode.srcIn,
@@ -138,18 +142,18 @@ class _ChatsScreenState extends State<ChatsScreen> {
                 child: ListView.separated(
                   padding: EdgeInsets.only(top: 8.h),
                   itemCount: _chats.length,
-                  separatorBuilder: (context, index) => SizedBox(height: 4.h),
+                  separatorBuilder: (context, index) => SizedBox(height: 20.h),
                   itemBuilder: (context, index) {
                     final chat = _chats[index];
                     final unread = chat['unread'] as int;
                     final hasUnread = unread > 0;
 
-                    return Padding(
-                      padding: EdgeInsets.symmetric(vertical: 8.h),
+                    return SizedBox(
+                      height: 59.h,
                       child: Row(
                         children: [
                           CircleAvatar(
-                            radius: 24.r,
+                            radius: 29.5.r,
                             backgroundColor: AppColors.primaryLight,
                             backgroundImage:
                                 AssetImage(chat['avatar'] as String),
@@ -158,23 +162,27 @@ class _ChatsScreenState extends State<ChatsScreen> {
                           Expanded(
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
+                              mainAxisAlignment: MainAxisAlignment.center,
                               children: [
                                 Text(
                                   chat['name'] as String,
                                   style: TextStyle(
-                                    fontSize: 15.sp,
+                                    fontSize: 13.04.sp,
                                     fontWeight: FontWeight.w600,
+                                    letterSpacing: -0.13,
                                     color: AppColors.textDark,
                                   ),
                                 ),
-                                SizedBox(height: 2.h),
+                                SizedBox(height: 4.h),
                                 Text(
                                   chat['message'] as String,
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
                                   style: TextStyle(
-                                    fontSize: 13.sp,
-                                    color: AppColors.textGrey,
+                                    fontSize: 10.93.sp,
+                                    fontWeight: FontWeight.w600,
+                                    letterSpacing: -0.11,
+                                    color: const Color(0xFF9FA1AF),
                                   ),
                                 ),
                               ],
@@ -183,12 +191,15 @@ class _ChatsScreenState extends State<ChatsScreen> {
                           SizedBox(width: 8.w),
                           Column(
                             crossAxisAlignment: CrossAxisAlignment.end,
+                            mainAxisAlignment: MainAxisAlignment.center,
                             children: [
                               Text(
                                 chat['time'] as String,
                                 style: TextStyle(
-                                  fontSize: 11.sp,
-                                  color: AppColors.textGrey,
+                                  fontSize: 10.93.sp,
+                                  fontWeight: FontWeight.w500,
+                                  letterSpacing: -0.11,
+                                  color: _timeColor,
                                 ),
                               ),
                               SizedBox(height: 6.h),
@@ -229,7 +240,7 @@ class _ChatsScreenState extends State<ChatsScreen> {
       ),
       bottomNavigationBar: SafeArea(
         child: Container(
-          padding: EdgeInsets.symmetric(vertical: 8.h),
+          height: 87.h,
           decoration: BoxDecoration(
             border: Border(
               top: BorderSide(color: Colors.grey[200]!, width: 1),
@@ -241,24 +252,32 @@ class _ChatsScreenState extends State<ChatsScreen> {
               _NavItem(
                 iconPath: 'assets/icons/chat_tab_icon.svg',
                 label: 'Chats',
+                iconWidth: 19.2,
+                iconHeight: 18.34,
                 isSelected: _selectedTab == 0,
                 onTap: () => setState(() => _selectedTab = 0),
               ),
               _NavItem(
                 iconPath: 'assets/icons/discover_tab_icon.svg',
                 label: 'Discover',
+                iconWidth: 17.6,
+                iconHeight: 17.26,
                 isSelected: _selectedTab == 1,
                 onTap: () => setState(() => _selectedTab = 1),
               ),
               _NavItem(
                 iconPath: 'assets/icons/calls_tab_icon.svg',
                 label: 'Calls',
+                iconWidth: 17.0,
+                iconHeight: 18.06,
                 isSelected: _selectedTab == 2,
                 onTap: () => setState(() => _selectedTab = 2),
               ),
               _NavItem(
                 iconPath: 'assets/icons/profile_tab_icon.svg',
                 label: 'Profile',
+                iconWidth: 15.74,
+                iconHeight: 18.34,
                 isSelected: _selectedTab == 3,
                 onTap: () => setState(() => _selectedTab = 3),
               ),
@@ -273,19 +292,25 @@ class _ChatsScreenState extends State<ChatsScreen> {
 class _NavItem extends StatelessWidget {
   final String iconPath;
   final String label;
+  final double iconWidth;
+  final double iconHeight;
   final bool isSelected;
   final VoidCallback onTap;
 
   const _NavItem({
     required this.iconPath,
     required this.label,
+    required this.iconWidth,
+    required this.iconHeight,
     required this.isSelected,
     required this.onTap,
   });
 
   @override
   Widget build(BuildContext context) {
-    final color = isSelected ? AppColors.primary : AppColors.textGrey;
+    final color = isSelected
+        ? _ChatsScreenState._navSelected
+        : _ChatsScreenState._navUnselected;
     return GestureDetector(
       onTap: onTap,
       behavior: HitTestBehavior.opaque,
@@ -294,8 +319,8 @@ class _NavItem extends StatelessWidget {
         children: [
           SvgPicture.asset(
             iconPath,
-            width: 22.w,
-            height: 22.w,
+            width: iconWidth.w,
+            height: iconHeight.h,
             colorFilter: ColorFilter.mode(color, BlendMode.srcIn),
           ),
           SizedBox(height: 2.h),
