@@ -13,17 +13,83 @@ class SelectInterestsScreen extends StatefulWidget {
 }
 
 class _SelectInterestsScreenState extends State<SelectInterestsScreen> {
+  static const Color _unselectedColor = Color(0xFF2B2A2F);
+
   final List<Map<String, dynamic>> _interests = [
-    {'label': 'Technology', 'icon': 'assets/icons/interest_technology.svg', 'selected': false},
-    {'label': 'Design', 'icon': 'assets/icons/interest_design.svg', 'selected': false},
-    {'label': 'Business', 'icon': 'assets/icons/interest_briefcase.svg', 'selected': false},
-    {'label': 'Marketing', 'icon': 'assets/icons/interest_marketing.svg', 'selected': false},
-    {'label': 'Photography', 'icon': 'assets/icons/interest_camera.svg', 'selected': false},
-    {'label': 'Travel', 'icon': 'assets/icons/interest_cross.svg', 'selected': false},
-    {'label': 'Music', 'icon': 'assets/icons/interest_music.svg', 'selected': false},
-    {'label': 'Sports', 'icon': 'assets/icons/interest_globe.svg', 'selected': false},
-    {'label': 'Books', 'icon': 'assets/icons/interest_book.svg', 'selected': false},
-    {'label': 'Health', 'icon': 'assets/icons/interest_heart.svg', 'selected': false},
+    {
+      'label': 'Technology',
+      'icon': 'assets/icons/interest_technology.svg',
+      'selected': false,
+      'iconWidth': 19.0,
+      'iconHeight': 16.9,
+      'selectedBg': const Color(0xFFEDE6FF),
+      'selectedBorder': const Color(0xFF9984FF),
+    },
+    {
+      'label': 'Design',
+      'icon': 'assets/icons/interest_design.svg',
+      'selected': false,
+      'iconWidth': 33.0,
+      'iconHeight': 33.0,
+      'selectedBg': const Color(0xFFEDE6FF),
+      'selectedBorder': const Color(0xFF9984FF),
+    },
+    {
+      'label': 'Business',
+      'icon': 'assets/icons/interest_briefcase.svg',
+      'selected': false,
+      'iconWidth': 18.0,
+      'iconHeight': 16.88,
+    },
+    {
+      'label': 'Marketing',
+      'icon': 'assets/icons/interest_marketing.svg',
+      'selected': false,
+      'iconWidth': 19.0,
+      'iconHeight': 19.0,
+    },
+    {
+      'label': 'Photography',
+      'icon': 'assets/icons/interest_camera.svg',
+      'selected': false,
+      'iconWidth': 18.0,
+      'iconHeight': 15.75,
+    },
+    {
+      'label': 'Travel',
+      'icon': 'assets/icons/interest_cross.svg',
+      'selected': false,
+      'iconWidth': 22.0,
+      'iconHeight': 22.0,
+    },
+    {
+      'label': 'Music',
+      'icon': 'assets/icons/interest_music.svg',
+      'selected': false,
+      'iconWidth': 15.0,
+      'iconHeight': 17.5,
+    },
+    {
+      'label': 'Sports',
+      'icon': 'assets/icons/interest_globe.svg',
+      'selected': false,
+      'iconWidth': 19.0,
+      'iconHeight': 19.0,
+    },
+    {
+      'label': 'Books',
+      'icon': 'assets/icons/interest_book.svg',
+      'selected': false,
+      'iconWidth': 18.0,
+      'iconHeight': 16.11,
+    },
+    {
+      'label': 'Health',
+      'icon': 'assets/icons/interest_heart.svg',
+      'selected': false,
+      'iconWidth': 19.0,
+      'iconHeight': 16.63,
+    },
   ];
 
   @override
@@ -80,13 +146,18 @@ class _SelectInterestsScreenState extends State<SelectInterestsScreen> {
                     crossAxisCount: 2,
                     crossAxisSpacing: 12.w,
                     mainAxisSpacing: 12.h,
-                    childAspectRatio: 2.5,
+                    childAspectRatio: 2.3,
                   ),
                   itemCount: _interests.length,
                   itemBuilder: (context, index) {
                     final interest = _interests[index];
                     final isSelected = interest['selected'] as bool;
                     final iconPath = interest['icon'] as String?;
+                    final iconWidth = interest['iconWidth'] as double;
+                    final iconHeight = interest['iconHeight'] as double;
+                    final selectedBg = interest['selectedBg'] as Color?;
+                    final selectedBorder =
+                        interest['selectedBorder'] as Color?;
                     return GestureDetector(
                       onTap: () {
                         setState(() {
@@ -94,30 +165,31 @@ class _SelectInterestsScreenState extends State<SelectInterestsScreen> {
                         });
                       },
                       child: Container(
+                        padding: EdgeInsets.symmetric(horizontal: 14.w),
                         decoration: BoxDecoration(
                           color: isSelected
-                              ? AppColors.primary.withAlpha(20)
+                              ? (selectedBg ?? AppColors.primary.withAlpha(20))
                               : Colors.white,
-                          borderRadius: BorderRadius.circular(12.r),
+                          borderRadius: BorderRadius.circular(9.r),
                           border: Border.all(
                             color: isSelected
-                                ? AppColors.primary
+                                ? (selectedBorder ?? AppColors.primary)
                                 : Colors.grey[300]!,
                             width: 1.5,
                           ),
                         ),
                         child: Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
+                          mainAxisAlignment: MainAxisAlignment.start,
                           children: [
                             iconPath != null
                                 ? SvgPicture.asset(
                                     iconPath,
-                                    width: 22.w,
-                                    height: 22.w,
+                                    width: iconWidth.w,
+                                    height: iconHeight.h,
                                     colorFilter: ColorFilter.mode(
                                       isSelected
                                           ? AppColors.primary
-                                          : AppColors.textGrey,
+                                          : _unselectedColor,
                                       BlendMode.srcIn,
                                     ),
                                   )
@@ -126,17 +198,19 @@ class _SelectInterestsScreenState extends State<SelectInterestsScreen> {
                                     size: 22.sp,
                                     color: isSelected
                                         ? AppColors.primary
-                                        : AppColors.textGrey,
+                                        : _unselectedColor,
                                   ),
-                            SizedBox(width: 8.w),
-                            Text(
-                              interest['label'] as String,
-                              style: TextStyle(
-                                fontSize: 13.sp,
-                                fontWeight: FontWeight.w500,
-                                color: isSelected
-                                    ? AppColors.primary
-                                    : AppColors.textDark,
+                            SizedBox(width: 10.w),
+                            Expanded(
+                              child: Text(
+                                interest['label'] as String,
+                                style: TextStyle(
+                                  fontSize: 13.sp,
+                                  fontWeight: FontWeight.w600,
+                                  color: isSelected
+                                      ? AppColors.primary
+                                      : _unselectedColor,
+                                ),
                               ),
                             ),
                           ],
