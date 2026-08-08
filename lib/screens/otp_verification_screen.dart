@@ -97,7 +97,7 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
               ),
             ),
 
-            // OTP boxes with exact left:52px positioning
+            // OTP boxes
             Padding(
               padding: EdgeInsets.symmetric(horizontal: 52.w),
               child: Row(
@@ -130,9 +130,9 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
                           )
                         : (isActive
                             ? Container(
-                                width: 1.5,
+                                width: 2.w,
                                 height: 24.h,
-                                color: const Color(0xFFD9D9D9),
+                                color: const Color(0xFF6E55CA),
                               )
                             : const SizedBox()),
                   );

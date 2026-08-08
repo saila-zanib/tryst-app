@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../constants/app_colors.dart';
-import '../widgets/primary_button.dart';
 import '../widgets/app_text_field.dart';
 import 'reset_password_screen.dart';
 
@@ -24,7 +23,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF7F6F9),
+      backgroundColor: AppColors.background,
       body: SafeArea(
         child: Padding(
           padding: EdgeInsets.symmetric(horizontal: 26.w),
@@ -42,45 +41,58 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
 
               SizedBox(height: 20.h),
 
-              SizedBox(
-                width: 327.w,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      "Forgot Password",
-                      style: TextStyle(
-                        fontSize: 20.67.sp,
-                        fontWeight: FontWeight.w600,
-                        color: AppColors.textDark,
-                      ),
-                    ),
-                    SizedBox(height: 8.h),
-                    Text(
-                      "Enter your email to reset your password",
-                      style: TextStyle(
-                        fontSize: 14.sp,
-                        fontWeight: FontWeight.w500,
-                        color: const Color(0xFF646489),
-                      ),
-                    ),
-                    SizedBox(height: 32.h),
-                    AppTextField(
-                      controller: _emailController,
-                      hintText: "Email Address",
-                      prefixIconPath: 'assets/icons/email_icon.svg',
-                      isSvg: true,
-                    ),
-                  ],
+              // Heading
+              Center(
+                child: Text(
+                  "Forgot Password",
+                  style: TextStyle(
+                    fontFamily: 'Inter',
+                    fontSize: 20.67.sp,
+                    fontWeight: FontWeight.w600,
+                    color: const Color(0xFF1B1A1F),
+                  ),
                 ),
+              ),
+
+              SizedBox(height: 8.h),
+
+              // Subtitle
+              Center(
+                child: Text(
+                  "Enter your email to reset your password",
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontFamily: 'Inter',
+                    fontSize: 15.2.sp,
+                    fontWeight: FontWeight.w500,
+                    color: const Color(0xFF737B98),
+                  ),
+                ),
+              ),
+
+              SizedBox(height: 32.h),
+
+              // Email field
+              AppTextField(
+                controller: _emailController,
+                hintText: "Email Address",
+                prefixIconPath: 'assets/icons/email_icon.svg',
+                isSvg: true,
               ),
 
               const Spacer(),
 
+              // Send OTP button
               SizedBox(
                 width: 327.w,
-                child: PrimaryButton(
-                  label: "Send OTP",
+                height: 50.h,
+                child: ElevatedButton(
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: const Color(0xFF6A50E9),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(41.r),
+                    ),
+                  ),
                   onPressed: () {
                     Navigator.push(
                       context,
@@ -89,20 +101,31 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                       ),
                     );
                   },
+                  child: Text(
+                    "Send OTP",
+                    style: TextStyle(
+                      fontFamily: 'Inter',
+                      fontSize: 15.44.sp,
+                      fontWeight: FontWeight.w500,
+                      color: Colors.white,
+                    ),
+                  ),
                 ),
               ),
 
               SizedBox(height: 20.h),
 
+              // Back to login
               Center(
                 child: GestureDetector(
                   onTap: () => Navigator.pop(context),
                   child: Text(
                     "Back to login",
                     style: TextStyle(
-                      color: AppColors.primary,
-                      fontWeight: FontWeight.w600,
-                      fontSize: 14.sp,
+                      fontFamily: 'Inter',
+                      fontSize: 15.44.sp,
+                      fontWeight: FontWeight.w500,
+                      color: const Color(0xFF6A50E9),
                     ),
                   ),
                 ),

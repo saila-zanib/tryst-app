@@ -30,55 +30,47 @@ class VerificationSuccessScreen extends StatelessWidget {
               const Spacer(),
 
               SizedBox(
-                width: 160.w,
-                height: 160.w,
+                width: 180.w,
+                height: 180.w,
                 child: Stack(
                   alignment: Alignment.center,
                   children: [
                     Positioned(
                       top: 10.h,
-                      left: 25.w,
+                      left: 20.w,
                       child: Image.asset('assets/images/sparkle.png',
                           width: 14.w),
                     ),
                     Positioned(
-                      top: 25.h,
+                      top: 20.h,
                       right: 15.w,
                       child: Image.asset('assets/images/sparkle.png',
                           width: 10.w),
                     ),
                     Positioned(
                       bottom: 15.h,
-                      left: 15.w,
+                      left: 10.w,
                       child: Image.asset('assets/images/sparkle.png',
                           width: 12.w),
                     ),
                     Positioned(
-                      bottom: 25.h,
+                      bottom: 20.h,
                       right: 20.w,
                       child: Image.asset('assets/images/sparkle.png',
                           width: 16.w),
                     ),
                     Container(
-                      width: 100.w,
-                      height: 100.w,
-                      decoration: BoxDecoration(
-                        color: AppColors.primaryLight.withAlpha(76),
+                      width: 124.w,
+                      height: 124.w,
+                      decoration: const BoxDecoration(
+                        color: Color(0xFFE6DBFF),
                         shape: BoxShape.circle,
                       ),
                       child: Center(
-                        child: Container(
-                          width: 80.w,
-                          height: 80.w,
-                          decoration: BoxDecoration(
-                            color: AppColors.primaryLight,
-                            shape: BoxShape.circle,
-                          ),
-                          child: Icon(
-                            Icons.check,
-                            color: Colors.white,
-                            size: 36.sp,
-                          ),
+                        child: Icon(
+                          Icons.check,
+                          color: const Color(0xFF5F3CEF),
+                          size: 48.sp,
                         ),
                       ),
                     ),
@@ -89,24 +81,38 @@ class VerificationSuccessScreen extends StatelessWidget {
               SizedBox(height: 24.h),
 
               Text(
-                "Account Verified\nSuccessfully",
+                "Account Verified",
                 textAlign: TextAlign.center,
                 style: TextStyle(
+                  fontFamily: 'Inter',
                   fontSize: 20.67.sp,
                   fontWeight: FontWeight.w600,
-                  color: AppColors.textDark,
+                  color: const Color(0xFF1B1A1F),
+                ),
+              ),
+
+              Text(
+                "Successfully",
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontFamily: 'Inter',
+                  fontSize: 20.67.sp,
+                  fontWeight: FontWeight.w600,
+                  color: const Color(0xFF1B1A1F),
                 ),
               ),
 
               SizedBox(height: 8.h),
 
               Text(
-                "Your account has been\nverified successfully.",
+                "Your account has been verified\nsuccessfully.",
                 textAlign: TextAlign.center,
                 style: TextStyle(
-                  fontSize: 14.sp,
+                  fontFamily: 'Inter',
+                  fontSize: 13.08.sp,
                   fontWeight: FontWeight.w500,
-                  color: const Color(0xFF646489),
+                  height: 1.87,
+                  color: const Color(0xFF737B98),
                 ),
               ),
 

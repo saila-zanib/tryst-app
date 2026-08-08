@@ -1,9 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import '../constants/app_colors.dart';
 import '../widgets/primary_button.dart';
-import 'login_screen.dart';
+import 'profile_screen.dart';
 
 class VerificationSuccessScreen extends StatelessWidget {
   const VerificationSuccessScreen({super.key});
@@ -30,18 +29,13 @@ class VerificationSuccessScreen extends StatelessWidget {
 
               const Spacer(),
 
+              // Circle with checkmark and sparkles
               SizedBox(
                 width: 160.w,
                 height: 160.w,
                 child: Stack(
                   alignment: Alignment.center,
                   children: [
-                    // SVG ellipse background
-                    SvgPicture.asset(
-                      'assets/icons/ellipse_18.svg',
-                      width: 160.w,
-                      height: 160.w,
-                    ),
                     // Sparkles
                     Positioned(
                       top: 10.h,
@@ -67,18 +61,20 @@ class VerificationSuccessScreen extends StatelessWidget {
                       child: Image.asset('assets/images/sparkle.png',
                           width: 16.w),
                     ),
-                    // Circle with checkmark
+                    // Light purple circle
                     Container(
-                      width: 80.w,
-                      height: 80.w,
-                      decoration: BoxDecoration(
-                        color: AppColors.primaryLight,
+                      width: 124.w,
+                      height: 124.w,
+                      decoration: const BoxDecoration(
+                        color: Color(0xFFE6DBFF),
                         shape: BoxShape.circle,
                       ),
-                      child: Icon(
-                        Icons.check,
-                        color: Colors.white,
-                        size: 36.sp,
+                      child: Center(
+                        child: Icon(
+                          Icons.check,
+                          color: const Color(0xFF5F3CEF),
+                          size: 45.sp,
+                        ),
                       ),
                     ),
                   ],
@@ -87,30 +83,49 @@ class VerificationSuccessScreen extends StatelessWidget {
 
               SizedBox(height: 24.h),
 
+              // Heading
               Text(
-                "Account Verified\nSuccessfully",
+                "Account Verified",
                 textAlign: TextAlign.center,
                 style: TextStyle(
+                  fontFamily: 'Inter',
                   fontSize: 20.67.sp,
                   fontWeight: FontWeight.w600,
-                  color: AppColors.textDark,
+                  color: const Color(0xFF1B1A1F),
+                ),
+              ),
+              Text(
+                "Successfully",
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontFamily: 'Inter',
+                  fontSize: 20.67.sp,
+                  fontWeight: FontWeight.w600,
+                  color: const Color(0xFF1B1A1F),
                 ),
               ),
 
               SizedBox(height: 8.h),
 
-              Text(
-                "Your account has been\nverified successfully.",
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  fontSize: 14.sp,
-                  fontWeight: FontWeight.w500,
-                  color: const Color(0xFF646489),
+              // Subtitle
+              SizedBox(
+                width: 194.w,
+                child: Text(
+                  "Your account has been verified successfully.",
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontFamily: 'Inter',
+                    fontSize: 13.08.sp,
+                    fontWeight: FontWeight.w500,
+                    height: 1.87,
+                    color: const Color(0xFF737B98),
+                  ),
                 ),
               ),
 
               const Spacer(),
 
+              // Continue button
               SizedBox(
                 width: 327.w,
                 child: PrimaryButton(
@@ -119,7 +134,7 @@ class VerificationSuccessScreen extends StatelessWidget {
                     Navigator.pushAndRemoveUntil(
                       context,
                       MaterialPageRoute(
-                        builder: (context) => const LoginScreen(),
+                        builder: (context) => const ProfileScreen(),
                       ),
                       (route) => false,
                     );
