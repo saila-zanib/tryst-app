@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'screens/notification_permission_screen.dart';
+import 'screens/otp_verification_screen.dart';
 
 void main() {
   runApp(const MyApp());
@@ -22,7 +22,7 @@ class MyApp extends StatelessWidget {
           home: child,
         );
       },
-      child: const NotificationPermissionScreen(),
+      child: const OtpVerificationScreen(),
     );
   }
 }

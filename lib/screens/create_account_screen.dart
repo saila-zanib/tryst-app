@@ -39,7 +39,7 @@ class _CreateAccountScreenState extends State<CreateAccountScreen> {
       backgroundColor: AppColors.background,
       body: SafeArea(
         child: Padding(
-          padding: EdgeInsets.symmetric(horizontal: 24.w),
+          padding: EdgeInsets.symmetric(horizontal: 26.w),
           child: SingleChildScrollView(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -156,28 +156,43 @@ class _CreateAccountScreenState extends State<CreateAccountScreen> {
                 Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    SizedBox(
-                      width: 20.w,
-                      height: 20.w,
-                      child: Checkbox(
-                        value: _agreedToTerms,
-                        activeColor: AppColors.primary,
-                        materialTapTargetSize:
-                            MaterialTapTargetSize.shrinkWrap,
-                        onChanged: (value) {
-                          setState(() {
-                            _agreedToTerms = value ?? false;
-                          });
-                        },
+                    Padding(
+                      padding: EdgeInsets.only(top: 2.h),
+                      child: SizedBox(
+                        width: 19.w,
+                        height: 19.w,
+                        child: Checkbox(
+                          value: _agreedToTerms,
+                          activeColor: AppColors.primary,
+                          checkColor: Colors.white,
+                          side: BorderSide(
+                            color: const Color(0xFFE2E1E9),
+                            width: 1.5,
+                          ),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(4.r),
+                          ),
+                          materialTapTargetSize:
+                              MaterialTapTargetSize.shrinkWrap,
+                          onChanged: (value) {
+                            setState(() {
+                              _agreedToTerms = value ?? false;
+                            });
+                          },
+                        ),
                       ),
                     ),
                     SizedBox(width: 8.w),
-                    Expanded(
+                    SizedBox(
+                      width: 190.w,
                       child: RichText(
                         text: TextSpan(
                           style: TextStyle(
-                            fontSize: 12.sp,
-                            color: AppColors.textGrey,
+                            fontFamily: 'Inter',
+                            fontSize: 12.94.sp,
+                            fontWeight: FontWeight.w500,
+                            height: 1.93,
+                            color: Colors.black,
                           ),
                           children: [
                             const TextSpan(text: "I agree to the "),

@@ -33,7 +33,7 @@ class _LoginScreenState extends State<LoginScreen> {
       backgroundColor: AppColors.background,
       body: SafeArea(
         child: Padding(
-          padding: EdgeInsets.symmetric(horizontal: 24.w),
+          padding: EdgeInsets.symmetric(horizontal: 26.w),
           child: SingleChildScrollView(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -83,30 +83,18 @@ class _LoginScreenState extends State<LoginScreen> {
 
                 SizedBox(height: 28.h),
 
-                Text(
-                  "Email",
-                  style: TextStyle(
-                      fontWeight: FontWeight.w600, fontSize: 14.sp),
-                ),
-                SizedBox(height: 8.h),
                 AppTextField(
                   controller: _emailController,
-                  hintText: "Enter your email",
+                  hintText: "Email",
                   prefixIconPath: 'assets/icons/email_icon.svg',
                   isSvg: true,
                 ),
 
                 SizedBox(height: 16.h),
 
-                Text(
-                  "Password",
-                  style: TextStyle(
-                      fontWeight: FontWeight.w600, fontSize: 14.sp),
-                ),
-                SizedBox(height: 8.h),
                 AppTextField(
                   controller: _passwordController,
-                  hintText: "Enter your password",
+                  hintText: "Password",
                   prefixIconPath: 'assets/icons/lock_icon.svg',
                   isSvg: true,
                   obscureText: _obscurePassword,

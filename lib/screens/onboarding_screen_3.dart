@@ -30,7 +30,7 @@ class OnboardingScreen3 extends StatelessWidget {
                   begin: Alignment.topCenter,
                   end: Alignment.bottomCenter,
                   colors: [
-                    Colors.black.withOpacity(0.6),
+                    Colors.black.withAlpha(153),
                     Colors.transparent,
                   ],
                 ),
@@ -49,7 +49,7 @@ class OnboardingScreen3 extends StatelessWidget {
                   begin: Alignment.bottomCenter,
                   end: Alignment.topCenter,
                   colors: [
-                    Colors.black.withOpacity(0.75),
+                    Colors.black.withAlpha(191),
                     Colors.transparent,
                   ],
                 ),
@@ -58,15 +58,17 @@ class OnboardingScreen3 extends StatelessWidget {
           ),
 
           Positioned(
-            top: 60.h,
-            left: 24.w,
-            right: 24.w,
+            top: 102.h,
+            left: 39.w,
+            right: 39.w,
             child: RichText(
+              textAlign: TextAlign.center,
               text: TextSpan(
                 style: TextStyle(
                   fontFamily: 'Inter',
-                  fontSize: 26.sp,
-                  fontWeight: FontWeight.w700,
+                  fontSize: 31.29.sp,
+                  fontWeight: FontWeight.w800,
+                  letterSpacing: 0.31,
                   color: Colors.white,
                 ),
                 children: [
@@ -79,16 +81,20 @@ class OnboardingScreen3 extends StatelessWidget {
               ),
             ),
           ),
+
           Positioned(
-            top: 100.h,
-            left: 24.w,
-            right: 24.w,
+            top: 149.h,
+            left: 73.w,
+            right: 73.w,
             child: Text(
               "Create meaningful connections that last.",
+              textAlign: TextAlign.center,
               style: TextStyle(
                 fontFamily: 'Inter',
-                fontSize: 14.sp,
-                fontWeight: FontWeight.w500,
+                fontSize: 16.97.sp,
+                fontWeight: FontWeight.w600,
+                letterSpacing: -0.17,
+                height: 1.4,
                 color: Colors.white70,
               ),
             ),
@@ -116,7 +122,7 @@ class OnboardingScreen3 extends StatelessWidget {
                   width: double.infinity,
                   child: OutlinedButton(
                     style: OutlinedButton.styleFrom(
-                      backgroundColor: Colors.black.withOpacity(0.3),
+                      backgroundColor: Colors.black.withAlpha(76),
                       padding: EdgeInsets.symmetric(vertical: 16.h),
                       side: const BorderSide(color: Colors.white54),
                       shape: RoundedRectangleBorder(
