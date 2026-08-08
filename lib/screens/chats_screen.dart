@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import '../constants/app_colors.dart';
+import 'discover_screen.dart';
 
 class ChatsScreen extends StatefulWidget {
   const ChatsScreen({super.key});
@@ -263,7 +264,14 @@ class _ChatsScreenState extends State<ChatsScreen> {
                 iconWidth: 17.6,
                 iconHeight: 17.26,
                 isSelected: _selectedTab == 1,
-                onTap: () => setState(() => _selectedTab = 1),
+                onTap: () {
+                  Navigator.pushReplacement(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => const DiscoverScreen(),
+                    ),
+                  );
+                },
               ),
               _NavItem(
                 iconPath: 'assets/icons/calls_tab_icon.svg',
