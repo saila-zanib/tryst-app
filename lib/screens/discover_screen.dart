@@ -3,6 +3,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import '../constants/app_colors.dart';
 import '../widgets/filters_bottom_sheet.dart';
+import 'calls_screen.dart';
 import 'chats_screen.dart';
 
 class DiscoverScreen extends StatefulWidget {
@@ -308,7 +309,14 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
                 iconWidth: 17.0,
                 iconHeight: 18.06,
                 isSelected: _selectedTab == 2,
-                onTap: () => setState(() => _selectedTab = 2),
+                onTap: () {
+                  Navigator.pushReplacement(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => const CallsScreen(),
+                    ),
+                  );
+                },
               ),
               _NavItem(
                 iconPath: 'assets/icons/profile_tab_icon.svg',
