@@ -5,6 +5,7 @@ import '../constants/app_colors.dart';
 import 'calls_screen.dart';
 import 'chat_conversation_screen.dart';
 import 'discover_screen.dart';
+import 'profile_tab_screen.dart';
 
 class ChatsScreen extends StatefulWidget {
   const ChatsScreen({super.key});
@@ -310,7 +311,14 @@ class _ChatsScreenState extends State<ChatsScreen> {
                 iconWidth: 15.74,
                 iconHeight: 18.34,
                 isSelected: _selectedTab == 3,
-                onTap: () => setState(() => _selectedTab = 3),
+                onTap: () {
+                  Navigator.pushReplacement(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => const ProfileTabScreen(),
+                    ),
+                  );
+                },
               ),
             ],
           ),
