@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import '../constants/app_colors.dart';
+import '../widgets/filters_bottom_sheet.dart';
 import 'chats_screen.dart';
 
 class DiscoverScreen extends StatefulWidget {
@@ -13,6 +14,7 @@ class DiscoverScreen extends StatefulWidget {
 
 class _DiscoverScreenState extends State<DiscoverScreen> {
   int _selectedTab = 1;
+  String _activeFilter = 'All';
 
   static const Color _navSelected = Color(0xFF512FED);
   static const Color _navUnselected = Color(0xFF8A8AA2);
@@ -81,33 +83,47 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
                       color: AppColors.textDark,
                     ),
                   ),
-                  Container(
-                    padding: EdgeInsets.symmetric(
-                      horizontal: 12.w,
-                      vertical: 6.h,
-                    ),
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(20.r),
-                      border: Border.all(color: AppColors.primary, width: 1),
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        SvgPicture.asset(
-                          'assets/icons/filter_icon.svg',
-                          width: 16.w,
-                          height: 16.w,
+                  GestureDetector(
+                    onTap: () {
+                      showFiltersBottomSheet(
+                        context,
+                        initialFilter: _activeFilter,
+                        onApply: (filter) {
+                          setState(() => _activeFilter = filter);
+                        },
+                      );
+                    },
+                    child: Container(
+                      padding: EdgeInsets.symmetric(
+                        horizontal: 12.w,
+                        vertical: 6.h,
+                      ),
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(20.r),
+                        border: Border.all(
+                          color: AppColors.primary,
+                          width: 1,
                         ),
-                        SizedBox(width: 4.w),
-                        Text(
-                          "Filter",
-                          style: TextStyle(
-                            fontSize: 13.sp,
-                            fontWeight: FontWeight.w600,
-                            color: AppColors.primary,
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          SvgPicture.asset(
+                            'assets/icons/filter_icon.svg',
+                            width: 16.w,
+                            height: 16.w,
                           ),
-                        ),
-                      ],
+                          SizedBox(width: 4.w),
+                          Text(
+                            "Filter",
+                            style: TextStyle(
+                              fontSize: 13.sp,
+                              fontWeight: FontWeight.w600,
+                              color: AppColors.primary,
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
                 ],
