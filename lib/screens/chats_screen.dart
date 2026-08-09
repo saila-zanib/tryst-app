@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import '../constants/app_colors.dart';
+import 'chat_conversation_screen.dart';
 import 'discover_screen.dart';
 
 class ChatsScreen extends StatefulWidget {
@@ -149,87 +150,101 @@ class _ChatsScreenState extends State<ChatsScreen> {
                     final unread = chat['unread'] as int;
                     final hasUnread = unread > 0;
 
-                    return SizedBox(
-                      height: 59.h,
-                      child: Row(
-                        children: [
-                          CircleAvatar(
-                            radius: 29.5.r,
-                            backgroundColor: AppColors.primaryLight,
-                            backgroundImage:
-                                AssetImage(chat['avatar'] as String),
+                    return GestureDetector(
+                      onTap: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (context) => ChatConversationScreen(
+                              name: chat['name'] as String,
+                              avatar: chat['avatar'] as String,
+                            ),
                           ),
-                          SizedBox(width: 12.w),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
+                        );
+                      },
+                      child: SizedBox(
+                        height: 59.h,
+                        child: Row(
+                          children: [
+                            CircleAvatar(
+                              radius: 29.5.r,
+                              backgroundColor: AppColors.primaryLight,
+                              backgroundImage:
+                                  AssetImage(chat['avatar'] as String),
+                            ),
+                            SizedBox(width: 12.w),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  Text(
+                                    chat['name'] as String,
+                                    style: TextStyle(
+                                      fontSize: 13.04.sp,
+                                      fontWeight: FontWeight.w600,
+                                      letterSpacing: -0.13,
+                                      color: AppColors.textDark,
+                                    ),
+                                  ),
+                                  SizedBox(height: 4.h),
+                                  Text(
+                                    chat['message'] as String,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                      fontSize: 10.93.sp,
+                                      fontWeight: FontWeight.w600,
+                                      letterSpacing: -0.11,
+                                      color: const Color(0xFF9FA1AF),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            SizedBox(width: 8.w),
+                            Column(
+                              crossAxisAlignment: CrossAxisAlignment.end,
                               mainAxisAlignment: MainAxisAlignment.center,
                               children: [
                                 Text(
-                                  chat['name'] as String,
-                                  style: TextStyle(
-                                    fontSize: 13.04.sp,
-                                    fontWeight: FontWeight.w600,
-                                    letterSpacing: -0.13,
-                                    color: AppColors.textDark,
-                                  ),
-                                ),
-                                SizedBox(height: 4.h),
-                                Text(
-                                  chat['message'] as String,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
+                                  chat['time'] as String,
                                   style: TextStyle(
                                     fontSize: 10.93.sp,
-                                    fontWeight: FontWeight.w600,
+                                    fontWeight: FontWeight.w500,
                                     letterSpacing: -0.11,
-                                    color: const Color(0xFF9FA1AF),
+                                    color: _timeColor,
                                   ),
                                 ),
-                              ],
-                            ),
-                          ),
-                          SizedBox(width: 8.w),
-                          Column(
-                            crossAxisAlignment: CrossAxisAlignment.end,
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Text(
-                                chat['time'] as String,
-                                style: TextStyle(
-                                  fontSize: 10.93.sp,
-                                  fontWeight: FontWeight.w500,
-                                  letterSpacing: -0.11,
-                                  color: _timeColor,
-                                ),
-                              ),
-                              SizedBox(height: 6.h),
-                              if (hasUnread)
-                                Container(
-                                  padding: EdgeInsets.symmetric(
-                                    horizontal: 6.w,
-                                    vertical: 2.h,
-                                  ),
-                                  decoration: BoxDecoration(
-                                    color: AppColors.primary,
-                                    borderRadius: BorderRadius.circular(10.r),
-                                  ),
-                                  constraints: BoxConstraints(
-                                    minWidth: 18.w,
-                                  ),
-                                  child: Text(
-                                    '$unread',
-                                    textAlign: TextAlign.center,
-                                    style: TextStyle(
-                                      fontSize: 10.sp,
-                                      fontWeight: FontWeight.w600,
-                                      color: Colors.white,
+                                SizedBox(height: 6.h),
+                                if (hasUnread)
+                                  Container(
+                                    padding: EdgeInsets.symmetric(
+                                      horizontal: 6.w,
+                                      vertical: 2.h,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: AppColors.primary,
+                                      borderRadius:
+                                          BorderRadius.circular(10.r),
+                                    ),
+                                    constraints: BoxConstraints(
+                                      minWidth: 18.w,
+                                    ),
+                                    child: Text(
+                                      '$unread',
+                                      textAlign: TextAlign.center,
+                                      style: TextStyle(
+                                        fontSize: 10.sp,
+                                        fontWeight: FontWeight.w600,
+                                        color: Colors.white,
+                                      ),
                                     ),
                                   ),
-                                ),
-                            ],
-                          ),
-                        ],
+                              ],
+                            ),
+                          ],
+                        ),
                       ),
                     );
                   },
