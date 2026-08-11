@@ -128,11 +128,21 @@ class _ChatsScreenState extends State<ChatsScreen> {
                       ),
                     ),
                     SizedBox(width: 8.w),
-                    Text(
-                      "Search people",
-                      style: TextStyle(
-                        fontSize: 14.sp,
-                        color: AppColors.textGrey,
+                    Expanded(
+                      child: TextField(
+                        decoration: InputDecoration(
+                          hintText: "Search people",
+                          hintStyle: TextStyle(
+                            fontSize: 14.sp,
+                            color: AppColors.textGrey,
+                          ),
+                          border: InputBorder.none,
+                          isCollapsed: true,
+                        ),
+                        style: TextStyle(
+                          fontSize: 14.sp,
+                          color: AppColors.textDark,
+                        ),
                       ),
                     ),
                   ],
@@ -260,9 +270,14 @@ class _ChatsScreenState extends State<ChatsScreen> {
         child: Container(
           height: 87.h,
           decoration: BoxDecoration(
-            border: Border(
-              top: BorderSide(color: Colors.grey[200]!, width: 1),
-            ),
+            color: const Color(0xFFF7F6F9),
+            boxShadow: [
+              BoxShadow(
+                color: const Color(0x4DCFCFCF),
+                offset: const Offset(0, -3),
+                blurRadius: 7.4,
+              ),
+            ],
           ),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceAround,

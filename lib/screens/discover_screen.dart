@@ -153,11 +153,21 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
                       ),
                     ),
                     SizedBox(width: 8.w),
-                    Text(
-                      "Search people",
-                      style: TextStyle(
-                        fontSize: 14.sp,
-                        color: AppColors.textGrey,
+                    Expanded(
+                      child: TextField(
+                        decoration: InputDecoration(
+                          hintText: "Search people",
+                          hintStyle: TextStyle(
+                            fontSize: 14.sp,
+                            color: AppColors.textGrey,
+                          ),
+                          border: InputBorder.none,
+                          isCollapsed: true,
+                        ),
+                        style: TextStyle(
+                          fontSize: 14.sp,
+                          color: AppColors.textDark,
+                        ),
                       ),
                     ),
                   ],
