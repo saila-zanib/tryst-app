@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import '../constants/app_colors.dart';
+import 'group_details_screen.dart';
 
 class ChatConversationScreen extends StatefulWidget {
   final String name;
@@ -60,35 +61,59 @@ class _ChatConversationScreenState extends State<ChatConversationScreen> {
                       icon: Icon(Icons.arrow_back_ios, size: 18.sp),
                       padding: EdgeInsets.zero,
                     ),
-                    CircleAvatar(
-                      radius: 20.r,
-                      backgroundImage: AssetImage(widget.avatar),
-                    ),
-                    SizedBox(width: 10.w),
                     Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            widget.name,
-                            style: TextStyle(
-                              fontSize: 15.sp,
-                              fontWeight: FontWeight.w600,
-                              color: AppColors.textDark,
+                      child: GestureDetector(
+                        onTap: () {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (context) =>
+                                  const GroupDetailsScreen(),
                             ),
-                          ),
-                          Text(
-                            "Online",
-                            style: TextStyle(
-                              fontSize: 11.sp,
-                              color: AppColors.textGrey,
+                          );
+                        },
+                        child: Row(
+                          children: [
+                            CircleAvatar(
+                              radius: 20.r,
+                              backgroundImage: AssetImage(widget.avatar),
                             ),
-                          ),
-                        ],
+                            SizedBox(width: 10.w),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    widget.name,
+                                    style: TextStyle(
+                                      fontSize: 15.sp,
+                                      fontWeight: FontWeight.w600,
+                                      color: AppColors.textDark,
+                                    ),
+                                  ),
+                                  Text(
+                                    "Online",
+                                    style: TextStyle(
+                                      fontSize: 11.sp,
+                                      color: AppColors.textGrey,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
                     ),
                     IconButton(
-                      onPressed: () {},
+                      onPressed: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (context) => const GroupDetailsScreen(),
+                          ),
+                        );
+                      },
                       icon: Icon(Icons.more_vert, color: AppColors.textDark),
                     ),
                   ],

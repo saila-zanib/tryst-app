@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../constants/app_colors.dart';
 import '../widgets/primary_button.dart';
+import 'group_details_screen.dart';
 
 class AddMembersScreen extends StatefulWidget {
   const AddMembersScreen({super.key});
@@ -235,7 +236,12 @@ class _AddMembersScreenState extends State<AddMembersScreen> {
                 child: PrimaryButton(
                   label: "Next",
                   onPressed: () {
-                    Navigator.pop(context);
+                    Navigator.pushReplacement(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => const GroupDetailsScreen(),
+                      ),
+                    );
                   },
                 ),
               ),
