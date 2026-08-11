@@ -4,6 +4,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import '../constants/app_colors.dart';
 import 'calls_screen.dart';
 import 'chat_conversation_screen.dart';
+import 'create_group_screen.dart';
 import 'discover_screen.dart';
 import 'profile_tab_screen.dart';
 
@@ -91,7 +92,14 @@ class _ChatsScreenState extends State<ChatsScreen> {
                     ),
                   ),
                   IconButton(
-                    onPressed: () {},
+                    onPressed: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => const CreateGroupScreen(),
+                        ),
+                      );
+                    },
                     icon: SvgPicture.asset(
                       'assets/icons/edit_icon.svg',
                       width: 18.w,

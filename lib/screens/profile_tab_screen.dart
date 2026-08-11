@@ -5,6 +5,7 @@ import '../constants/app_colors.dart';
 import 'calls_screen.dart';
 import 'chats_screen.dart';
 import 'discover_screen.dart';
+import 'settings_screen.dart';
 
 class ProfileTabScreen extends StatefulWidget {
   const ProfileTabScreen({super.key});
@@ -55,7 +56,14 @@ class _ProfileTabScreenState extends State<ProfileTabScreen> {
                     ),
                   ),
                   IconButton(
-                    onPressed: () {},
+                    onPressed: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => const SettingsScreen(),
+                        ),
+                      );
+                    },
                     icon: SvgPicture.asset(
                       'assets/icons/profile_edit_icon.svg',
                       width: 15.w,
