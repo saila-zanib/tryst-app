@@ -28,186 +28,190 @@ class _SettingsScreenState extends State<SettingsScreen> {
       body: SafeArea(
         child: Padding(
           padding: EdgeInsets.symmetric(horizontal: 20.w),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              SizedBox(height: 12.h),
+          child: SingleChildScrollView(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                SizedBox(height: 12.h),
 
-              // Header
-              Row(
-                children: [
-                  IconButton(
-                    onPressed: () => Navigator.pop(context),
-                    icon: Icon(Icons.arrow_back_ios, size: 18.sp),
-                    padding: EdgeInsets.zero,
-                  ),
-                  Expanded(
-                    child: Text(
-                      "Settings",
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                        fontSize: 20.36.sp,
-                        fontWeight: FontWeight.w600,
-                        color: AppColors.textDark,
-                      ),
+                // Header
+                Row(
+                  children: [
+                    IconButton(
+                      onPressed: () => Navigator.pop(context),
+                      icon: Icon(Icons.arrow_back_ios, size: 18.sp),
+                      padding: EdgeInsets.zero,
                     ),
-                  ),
-                  SizedBox(width: 40.w),
-                ],
-              ),
-
-              SizedBox(height: 20.h),
-
-              // Profile row
-              InkWell(
-                onTap: () {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (context) => const ProfileTabScreen(),
-                    ),
-                  );
-                },
-                child: Container(
-                  padding: EdgeInsets.all(12.w),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFF9F9F9),
-                    borderRadius: BorderRadius.circular(20.r),
-                    border: Border.all(
-                      color: const Color(0xFFEDEDED),
-                      width: 1,
-                    ),
-                  ),
-                  child: Row(
-                    children: [
-                      CircleAvatar(
-                        radius: 24.r,
-                        backgroundImage: AssetImage(_avatar),
-                      ),
-                      SizedBox(width: 12.w),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              _name,
-                              style: TextStyle(
-                                fontSize: 16.69.sp,
-                                fontWeight: FontWeight.w600,
-                                color: AppColors.textDark,
-                              ),
-                            ),
-                            SizedBox(height: 2.h),
-                            Text(
-                              _handle,
-                              style: TextStyle(
-                                fontSize: 11.81.sp,
-                                fontWeight: FontWeight.w500,
-                                color: const Color(0xFFB1B0B5),
-                              ),
-                            ),
-                          ],
+                    Expanded(
+                      child: Text(
+                        "Settings",
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          fontSize: 20.36.sp,
+                          fontWeight: FontWeight.w600,
+                          color: AppColors.textDark,
                         ),
                       ),
-                      Icon(
-                        Icons.chevron_right,
-                        color: AppColors.textGrey,
-                        size: 22.sp,
+                    ),
+                    SizedBox(width: 40.w),
+                  ],
+                ),
+
+                SizedBox(height: 20.h),
+
+                // Profile row
+                InkWell(
+                  onTap: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => const ProfileTabScreen(),
                       ),
-                    ],
+                    );
+                  },
+                  child: Container(
+                    padding: EdgeInsets.all(12.w),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFF9F9F9),
+                      borderRadius: BorderRadius.circular(20.r),
+                      border: Border.all(
+                        color: const Color(0xFFEDEDED),
+                        width: 1,
+                      ),
+                    ),
+                    child: Row(
+                      children: [
+                        CircleAvatar(
+                          radius: 24.r,
+                          backgroundImage: AssetImage(_avatar),
+                        ),
+                        SizedBox(width: 12.w),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                _name,
+                                style: TextStyle(
+                                  fontSize: 16.69.sp,
+                                  fontWeight: FontWeight.w600,
+                                  color: AppColors.textDark,
+                                ),
+                              ),
+                              SizedBox(height: 2.h),
+                              Text(
+                                _handle,
+                                style: TextStyle(
+                                  fontSize: 11.81.sp,
+                                  fontWeight: FontWeight.w500,
+                                  color: const Color(0xFFB1B0B5),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        Icon(
+                          Icons.chevron_right,
+                          color: AppColors.textGrey,
+                          size: 22.sp,
+                        ),
+                      ],
+                    ),
                   ),
                 ),
-              ),
 
-              SizedBox(height: 24.h),
+                SizedBox(height: 24.h),
 
-              Text(
-                "ACCOUNT",
-                style: TextStyle(
-                  fontSize: 12.sp,
-                  fontWeight: FontWeight.w600,
-                  color: AppColors.textGrey,
-                  letterSpacing: 0.5,
+                Text(
+                  "ACCOUNT",
+                  style: TextStyle(
+                    fontSize: 12.sp,
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.textGrey,
+                    letterSpacing: 0.5,
+                  ),
                 ),
-              ),
-              SizedBox(height: 8.h),
+                SizedBox(height: 8.h),
 
-              _SettingsTile(
-                iconPath: 'assets/icons/privacy_icon.svg',
-                label: "Privacy",
-                iconWidth: 14.5,
-                iconHeight: 16.45,
-                color: _iconColor,
-                onTap: () {},
-              ),
-              _SettingsTile(
-                iconPath: 'assets/icons/notifications_icon.svg',
-                label: "Notifications",
-                iconWidth: 13.5,
-                iconHeight: 17.74,
-                color: _iconColor,
-                onTap: () {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (context) => const NotificationsScreen(),
-                    ),
-                  );
-                },
-              ),
-              _SettingsTile(
-                iconPath: 'assets/icons/security_icon.svg',
-                label: "Security",
-                iconWidth: 14,
-                iconHeight: 16.8,
-                color: _iconColor,
-                onTap: () {},
-              ),
-              _SettingsTile(
-                iconPath: 'assets/icons/account_icon.svg',
-                label: "Account",
-                iconWidth: 12,
-                iconHeight: 14.18,
-                color: _iconColor,
-                onTap: () {},
-              ),
-
-              SizedBox(height: 12.h),
-              Divider(
-                height: 1,
-                thickness: 1.5,
-                color: const Color(0xFFE5E4E4),
-              ),
-              SizedBox(height: 12.h),
-
-              Text(
-                "SUPPORT",
-                style: TextStyle(
-                  fontSize: 12.sp,
-                  fontWeight: FontWeight.w600,
-                  color: AppColors.textGrey,
-                  letterSpacing: 0.5,
+                _SettingsTile(
+                  iconPath: 'assets/icons/privacy_icon.svg',
+                  label: "Privacy",
+                  iconWidth: 14.5,
+                  iconHeight: 16.45,
+                  color: _iconColor,
+                  onTap: () {},
                 ),
-              ),
-              SizedBox(height: 8.h),
+                _SettingsTile(
+                  iconPath: 'assets/icons/notifications_icon.svg',
+                  label: "Notifications",
+                  iconWidth: 13.5,
+                  iconHeight: 17.74,
+                  color: _iconColor,
+                  onTap: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => const NotificationsScreen(),
+                      ),
+                    );
+                  },
+                ),
+                _SettingsTile(
+                  iconPath: 'assets/icons/security_icon.svg',
+                  label: "Security",
+                  iconWidth: 14,
+                  iconHeight: 16.8,
+                  color: _iconColor,
+                  onTap: () {},
+                ),
+                _SettingsTile(
+                  iconPath: 'assets/icons/account_icon.svg',
+                  label: "Account",
+                  iconWidth: 12,
+                  iconHeight: 14.18,
+                  color: _iconColor,
+                  onTap: () {},
+                ),
 
-              _SettingsTile(
-                iconPath: 'assets/icons/help_support_icon.svg',
-                label: "Help & Support",
-                iconWidth: 17,
-                iconHeight: 17.01,
-                color: _iconColor,
-                onTap: () {},
-              ),
-              _SettingsTile(
-                iconPath: 'assets/icons/about_icon.svg',
-                label: "About TRYST",
-                iconWidth: 17,
-                iconHeight: 17.81,
-                color: const Color(0xFF1C274C),
-                onTap: () {},
-              ),
-            ],
+                SizedBox(height: 12.h),
+                Divider(
+                  height: 1,
+                  thickness: 1.5,
+                  color: const Color(0xFFE5E4E4),
+                ),
+                SizedBox(height: 12.h),
+
+                Text(
+                  "SUPPORT",
+                  style: TextStyle(
+                    fontSize: 12.sp,
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.textGrey,
+                    letterSpacing: 0.5,
+                  ),
+                ),
+                SizedBox(height: 8.h),
+
+                _SettingsTile(
+                  iconPath: 'assets/icons/help_support_icon.svg',
+                  label: "Help & Support",
+                  iconWidth: 17,
+                  iconHeight: 17.01,
+                  color: _iconColor,
+                  onTap: () {},
+                ),
+                _SettingsTile(
+                  iconPath: 'assets/icons/about_icon.svg',
+                  label: "About TRYST",
+                  iconWidth: 17,
+                  iconHeight: 17.81,
+                  color: const Color(0xFF1C274C),
+                  onTap: () {},
+                ),
+
+                SizedBox(height: 24.h),
+              ],
+            ),
           ),
         ),
       ),

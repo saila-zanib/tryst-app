@@ -29,112 +29,124 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
     return Scaffold(
       backgroundColor: const Color(0xFFF7F6F9),
       body: SafeArea(
-        child: Padding(
-          padding: EdgeInsets.symmetric(horizontal: 26.w),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              SizedBox(height: 8.h),
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            return SingleChildScrollView(
+              child: ConstrainedBox(
+                constraints: BoxConstraints(minHeight: constraints.maxHeight),
+                child: IntrinsicHeight(
+                  child: Padding(
+                    padding: EdgeInsets.symmetric(horizontal: 26.w),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        SizedBox(height: 8.h),
 
-              IconButton(
-                onPressed: () => Navigator.pop(context),
-                icon: Icon(Icons.arrow_back, size: 22.sp),
-                padding: EdgeInsets.zero,
-                alignment: Alignment.centerLeft,
-              ),
+                        IconButton(
+                          onPressed: () => Navigator.pop(context),
+                          icon: Icon(Icons.arrow_back, size: 22.sp),
+                          padding: EdgeInsets.zero,
+                          alignment: Alignment.centerLeft,
+                        ),
 
-              SizedBox(height: 20.h),
+                        SizedBox(height: 20.h),
 
-              SizedBox(
-                width: 327.w,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      "Reset Password",
-                      style: TextStyle(
-                        fontSize: 20.67.sp,
-                        fontWeight: FontWeight.w600,
-                        color: AppColors.textDark,
-                      ),
-                    ),
-                    SizedBox(height: 8.h),
-                    Text(
-                      "Enter your new password below to reset your password.",
-                      style: TextStyle(
-                        fontSize: 14.sp,
-                        fontWeight: FontWeight.w500,
-                        color: const Color(0xFF646489),
-                      ),
-                    ),
-                    SizedBox(height: 32.h),
-                    AppTextField(
-                      controller: _passwordController,
-                      hintText: "Enter new password",
-                      prefixIconPath: 'assets/icons/lock_icon.svg',
-                      isSvg: true,
-                      obscureText: true,
-                      fillColor: Colors.white,
-                      showBorder: true,
-                    ),
-                    SizedBox(height: 16.h),
-                    AppTextField(
-                      controller: _confirmPasswordController,
-                      hintText: "Confirm new password",
-                      prefixIconPath: 'assets/icons/lock_icon.svg',
-                      isSvg: true,
-                      obscureText: true,
-                      fillColor: Colors.white,
-                      showBorder: true,
-                    ),
-                  ],
-                ),
-              ),
+                        SizedBox(
+                          width: 327.w,
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                "Reset Password",
+                                style: TextStyle(
+                                  fontSize: 20.67.sp,
+                                  fontWeight: FontWeight.w600,
+                                  color: AppColors.textDark,
+                                ),
+                              ),
+                              SizedBox(height: 8.h),
+                              Text(
+                                "Enter your new password below to reset your password.",
+                                style: TextStyle(
+                                  fontSize: 14.sp,
+                                  fontWeight: FontWeight.w500,
+                                  color: const Color(0xFF646489),
+                                ),
+                              ),
+                              SizedBox(height: 32.h),
+                              AppTextField(
+                                controller: _passwordController,
+                                hintText: "Enter new password",
+                                prefixIconPath: 'assets/icons/lock_icon.svg',
+                                isSvg: true,
+                                obscureText: true,
+                                fillColor: Colors.white,
+                                showBorder: true,
+                              ),
+                              SizedBox(height: 16.h),
+                              AppTextField(
+                                controller: _confirmPasswordController,
+                                hintText: "Confirm new password",
+                                prefixIconPath: 'assets/icons/lock_icon.svg',
+                                isSvg: true,
+                                obscureText: true,
+                                fillColor: Colors.white,
+                                showBorder: true,
+                              ),
+                            ],
+                          ),
+                        ),
 
-              const Spacer(),
+                        const Expanded(child: SizedBox()),
 
-              SizedBox(
-                width: 327.w,
-                child: PrimaryButton(
-                  label: "Reset password",
-                  onPressed: () {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (context) => const PasswordSuccessScreen(),
-                      ),
-                    );
-                  },
-                ),
-              ),
+                        SizedBox(
+                          width: 327.w,
+                          child: PrimaryButton(
+                            label: "Reset password",
+                            onPressed: () {
+                              Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (context) =>
+                                      const PasswordSuccessScreen(),
+                                ),
+                              );
+                            },
+                          ),
+                        ),
 
-              SizedBox(height: 20.h),
+                        SizedBox(height: 20.h),
 
-              Center(
-                child: GestureDetector(
-                  onTap: () {
-                    Navigator.pushAndRemoveUntil(
-                      context,
-                      MaterialPageRoute(
-                        builder: (context) => const LoginScreen(),
-                      ),
-                      (route) => false,
-                    );
-                  },
-                  child: Text(
-                    "Back to login",
-                    style: TextStyle(
-                      color: AppColors.primary,
-                      fontWeight: FontWeight.w600,
-                      fontSize: 14.sp,
+                        Center(
+                          child: GestureDetector(
+                            onTap: () {
+                              Navigator.pushAndRemoveUntil(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (context) => const LoginScreen(),
+                                ),
+                                (route) => false,
+                              );
+                            },
+                            child: Text(
+                              "Back to login",
+                              style: TextStyle(
+                                color: AppColors.primary,
+                                fontWeight: FontWeight.w600,
+                                fontSize: 14.sp,
+                              ),
+                            ),
+                          ),
+                        ),
+
+                        SizedBox(height: 24.h),
+                      ],
                     ),
                   ),
                 ),
               ),
-
-              SizedBox(height: 24.h),
-            ],
-          ),
+            );
+          },
         ),
       ),
     );

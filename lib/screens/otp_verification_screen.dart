@@ -38,196 +38,210 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
     return Scaffold(
       backgroundColor: AppColors.background,
       body: SafeArea(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Padding(
-              padding: EdgeInsets.symmetric(horizontal: 24.w),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  SizedBox(height: 8.h),
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            return SingleChildScrollView(
+              child: ConstrainedBox(
+                constraints: BoxConstraints(minHeight: constraints.maxHeight),
+                child: IntrinsicHeight(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Padding(
+                        padding: EdgeInsets.symmetric(horizontal: 24.w),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            SizedBox(height: 8.h),
 
-                  IconButton(
-                    onPressed: () => Navigator.pop(context),
-                    icon: Icon(Icons.arrow_back, size: 22.sp),
-                    padding: EdgeInsets.zero,
-                    alignment: Alignment.centerLeft,
-                  ),
-
-                  SizedBox(height: 24.h),
-
-                  Center(
-                    child: Column(
-                      children: [
-                        Text(
-                          "Verify Your Account",
-                          style: TextStyle(
-                            fontSize: 20.67.sp,
-                            fontWeight: FontWeight.w600,
-                            color: AppColors.textDark,
-                          ),
-                        ),
-                        SizedBox(height: 8.h),
-                        Text(
-                          "We've sent a 6-digit code to",
-                          textAlign: TextAlign.center,
-                          style: TextStyle(
-                            fontFamily: 'Inter',
-                            fontSize: 15.89.sp,
-                            fontWeight: FontWeight.w500,
-                            color: const Color(0xFF737B98),
-                          ),
-                        ),
-                        SizedBox(height: 4.h),
-                        Text(
-                          "+92 300 1234567",
-                          style: TextStyle(
-                            fontSize: 14.sp,
-                            fontWeight: FontWeight.w600,
-                            color: AppColors.textDark,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-
-                  SizedBox(height: 28.h),
-                ],
-              ),
-            ),
-
-            // OTP boxes
-            Padding(
-              padding: EdgeInsets.symmetric(horizontal: 52.w),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: List.generate(6, (index) {
-                  final isFilled = index < _otp.length;
-                  final isActive = index == _otp.length;
-                  return Container(
-                    width: 40.w,
-                    height: 57.h,
-                    alignment: Alignment.center,
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(9.r),
-                      border: Border.all(
-                        color: isActive
-                            ? const Color(0xFF6E55CA)
-                            : const Color(0xFFD9D9ED),
-                        width: isActive ? 2.1 : 1.8,
-                      ),
-                    ),
-                    child: isFilled
-                        ? Text(
-                            _otp[index],
-                            style: TextStyle(
-                              fontSize: 18.sp,
-                              fontWeight: FontWeight.w600,
-                              color: AppColors.textDark,
+                            IconButton(
+                              onPressed: () => Navigator.pop(context),
+                              icon: Icon(Icons.arrow_back, size: 22.sp),
+                              padding: EdgeInsets.zero,
+                              alignment: Alignment.centerLeft,
                             ),
-                          )
-                        : (isActive
-                            ? Container(
-                                width: 2.w,
-                                height: 24.h,
-                                color: const Color(0xFF6E55CA),
-                              )
-                            : const SizedBox()),
-                  );
-                }),
-              ),
-            ),
 
-            SizedBox(height: 24.h),
+                            SizedBox(height: 24.h),
 
-            Center(
-              child: Column(
-                children: [
-                  Text(
-                    "Didn't receive the code?",
-                    style: TextStyle(
-                      fontSize: 13.sp,
-                      color: AppColors.textGrey,
-                    ),
-                  ),
-                  SizedBox(height: 2.h),
-                  GestureDetector(
-                    onTap: () {},
-                    child: Text(
-                      "Resend Code",
-                      style: TextStyle(
-                        fontSize: 13.sp,
-                        fontWeight: FontWeight.w600,
-                        color: AppColors.primary,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-
-            const Spacer(),
-
-            // Keypad
-            Padding(
-              padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 12.h),
-              child: Column(
-                children: [
-                  ["1", "2", "3"],
-                  ["4", "5", "6"],
-                  ["7", "8", "9"],
-                  ["*", "0", "back"],
-                ].map((row) {
-                  return Padding(
-                    padding: EdgeInsets.only(bottom: 8.h),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: row.map((key) {
-                        return GestureDetector(
-                          onTap: () => _onKeyTap(key),
-                          child: Container(
-                            width: 111.67.w,
-                            height: 56.h,
-                            alignment: Alignment.center,
-                            decoration: BoxDecoration(
-                              color: Colors.white,
-                              borderRadius: BorderRadius.circular(12.r),
-                              boxShadow: [
-                                BoxShadow(
-                                  color: Colors.black.withAlpha(15),
-                                  blurRadius: 4,
-                                  offset: const Offset(0, 2),
-                                ),
-                              ],
-                            ),
-                            child: key == "back"
-                                ? Icon(
-                                    Icons.backspace_outlined,
-                                    size: 18.sp,
-                                    color: const Color(0xFF010100),
-                                  )
-                                : Text(
-                                    key,
+                            Center(
+                              child: Column(
+                                children: [
+                                  Text(
+                                    "Verify Your Account",
                                     style: TextStyle(
-                                      fontFamily: 'Inter',
-                                      fontSize: 24.sp,
-                                      fontWeight: FontWeight.w500,
-                                      color: const Color(0xFF010100),
+                                      fontSize: 20.67.sp,
+                                      fontWeight: FontWeight.w600,
+                                      color: AppColors.textDark,
                                     ),
                                   ),
-                          ),
-                        );
-                      }).toList(),
-                    ),
-                  );
-                }).toList(),
-              ),
-            ),
+                                  SizedBox(height: 8.h),
+                                  Text(
+                                    "We've sent a 6-digit code to",
+                                    textAlign: TextAlign.center,
+                                    style: TextStyle(
+                                      fontFamily: 'Inter',
+                                      fontSize: 15.89.sp,
+                                      fontWeight: FontWeight.w500,
+                                      color: const Color(0xFF737B98),
+                                    ),
+                                  ),
+                                  SizedBox(height: 4.h),
+                                  Text(
+                                    "+92 300 1234567",
+                                    style: TextStyle(
+                                      fontSize: 14.sp,
+                                      fontWeight: FontWeight.w600,
+                                      color: AppColors.textDark,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
 
-            SizedBox(height: 16.h),
-          ],
+                            SizedBox(height: 28.h),
+                          ],
+                        ),
+                      ),
+
+                      // OTP boxes
+                      Padding(
+                        padding: EdgeInsets.symmetric(horizontal: 52.w),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: List.generate(6, (index) {
+                            final isFilled = index < _otp.length;
+                            final isActive = index == _otp.length;
+                            return Container(
+                              width: 40.w,
+                              height: 57.h,
+                              alignment: Alignment.center,
+                              decoration: BoxDecoration(
+                                color: Colors.white,
+                                borderRadius: BorderRadius.circular(9.r),
+                                border: Border.all(
+                                  color: isActive
+                                      ? const Color(0xFF6E55CA)
+                                      : const Color(0xFFD9D9ED),
+                                  width: isActive ? 2.1 : 1.8,
+                                ),
+                              ),
+                              child: isFilled
+                                  ? Text(
+                                      _otp[index],
+                                      style: TextStyle(
+                                        fontSize: 18.sp,
+                                        fontWeight: FontWeight.w600,
+                                        color: AppColors.textDark,
+                                      ),
+                                    )
+                                  : (isActive
+                                      ? Container(
+                                          width: 2.w,
+                                          height: 24.h,
+                                          color: const Color(0xFF6E55CA),
+                                        )
+                                      : const SizedBox()),
+                            );
+                          }),
+                        ),
+                      ),
+
+                      SizedBox(height: 24.h),
+
+                      Center(
+                        child: Column(
+                          children: [
+                            Text(
+                              "Didn't receive the code?",
+                              style: TextStyle(
+                                fontSize: 13.sp,
+                                color: AppColors.textGrey,
+                              ),
+                            ),
+                            SizedBox(height: 2.h),
+                            GestureDetector(
+                              onTap: () {},
+                              child: Text(
+                                "Resend Code",
+                                style: TextStyle(
+                                  fontSize: 13.sp,
+                                  fontWeight: FontWeight.w600,
+                                  color: AppColors.primary,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+
+                      const Expanded(child: SizedBox()),
+
+                      // Keypad
+                      Padding(
+                        padding:
+                            EdgeInsets.symmetric(horizontal: 8.w, vertical: 12.h),
+                        child: Column(
+                          children: [
+                            ["1", "2", "3"],
+                            ["4", "5", "6"],
+                            ["7", "8", "9"],
+                            ["*", "0", "back"],
+                          ].map((row) {
+                            return Padding(
+                              padding: EdgeInsets.only(bottom: 8.h),
+                              child: Row(
+                                mainAxisAlignment:
+                                    MainAxisAlignment.spaceBetween,
+                                children: row.map((key) {
+                                  return GestureDetector(
+                                    onTap: () => _onKeyTap(key),
+                                    child: Container(
+                                      width: 111.67.w,
+                                      height: 56.h,
+                                      alignment: Alignment.center,
+                                      decoration: BoxDecoration(
+                                        color: Colors.white,
+                                        borderRadius:
+                                            BorderRadius.circular(12.r),
+                                        boxShadow: [
+                                          BoxShadow(
+                                            color: Colors.black.withAlpha(15),
+                                            blurRadius: 4,
+                                            offset: const Offset(0, 2),
+                                          ),
+                                        ],
+                                      ),
+                                      child: key == "back"
+                                          ? Icon(
+                                              Icons.backspace_outlined,
+                                              size: 18.sp,
+                                              color: const Color(0xFF010100),
+                                            )
+                                          : Text(
+                                              key,
+                                              style: TextStyle(
+                                                fontFamily: 'Inter',
+                                                fontSize: 24.sp,
+                                                fontWeight: FontWeight.w500,
+                                                color: const Color(0xFF010100),
+                                              ),
+                                            ),
+                                    ),
+                                  );
+                                }).toList(),
+                              ),
+                            );
+                          }).toList(),
+                        ),
+                      ),
+
+                      SizedBox(height: 16.h),
+                    ],
+                  ),
+                ),
+              ),
+            );
+          },
         ),
       ),
     );
