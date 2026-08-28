@@ -17,6 +17,27 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
 
   String get _otp => _otpController.text;
 
+  // Old custom keypad logic (commented out as per software house's request)
+  // void _onKeyTap(String value) {
+  //   setState(() {
+  //     if (value == "back") {
+  //       if (_otp.isNotEmpty) {
+  //         _otp = _otp.substring(0, _otp.length - 1);
+  //       }
+  //     } else if (_otp.length < 6) {
+  //       _otp += value;
+  //       if (_otp.length == 6) {
+  //         Navigator.push(
+  //           context,
+  //           MaterialPageRoute(
+  //             builder: (context) => const VerificationSuccessScreen(),
+  //           ),
+  //         );
+  //       }
+  //     }
+  //   });
+  // }
+
   void _onChanged(String value) {
     setState(() {});
     if (value.length == 6) {
@@ -106,7 +127,7 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
                         ),
                       ),
 
-                      // OTP boxes (tap anywhere here to open native keyboard)
+                      // OTP boxes (original design) + hidden TextField for native keyboard
                       GestureDetector(
                         onTap: () => _focusNode.requestFocus(),
                         child: Stack(
@@ -213,6 +234,65 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
                       ),
 
                       const Expanded(child: SizedBox()),
+
+                      // Old custom keypad UI (commented out as per software house's request)
+                      // Padding(
+                      //   padding:
+                      //       EdgeInsets.symmetric(horizontal: 8.w, vertical: 12.h),
+                      //   child: Column(
+                      //     children: [
+                      //       ["1", "2", "3"],
+                      //       ["4", "5", "6"],
+                      //       ["7", "8", "9"],
+                      //       ["*", "0", "back"],
+                      //     ].map((row) {
+                      //       return Padding(
+                      //         padding: EdgeInsets.only(bottom: 8.h),
+                      //         child: Row(
+                      //           mainAxisAlignment:
+                      //               MainAxisAlignment.spaceBetween,
+                      //           children: row.map((key) {
+                      //             return GestureDetector(
+                      //               onTap: () => _onKeyTap(key),
+                      //               child: Container(
+                      //                 width: 111.67.w,
+                      //                 height: 56.h,
+                      //                 alignment: Alignment.center,
+                      //                 decoration: BoxDecoration(
+                      //                   color: Colors.white,
+                      //                   borderRadius:
+                      //                       BorderRadius.circular(12.r),
+                      //                   boxShadow: [
+                      //                     BoxShadow(
+                      //                       color: Colors.black.withAlpha(15),
+                      //                       blurRadius: 4,
+                      //                       offset: const Offset(0, 2),
+                      //                     ),
+                      //                   ],
+                      //                 ),
+                      //                 child: key == "back"
+                      //                     ? Icon(
+                      //                         Icons.backspace_outlined,
+                      //                         size: 18.sp,
+                      //                         color: const Color(0xFF010100),
+                      //                       )
+                      //                     : Text(
+                      //                         key,
+                      //                         style: TextStyle(
+                      //                           fontFamily: 'Inter',
+                      //                           fontSize: 24.sp,
+                      //                           fontWeight: FontWeight.w500,
+                      //                           color: const Color(0xFF010100),
+                      //                         ),
+                      //                       ),
+                      //               ),
+                      //             );
+                      //           }).toList(),
+                      //         ),
+                      //       );
+                      //     }).toList(),
+                      //   ),
+                      // ),
 
                       SizedBox(height: 32.h),
                     ],
