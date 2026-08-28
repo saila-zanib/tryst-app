@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import '../constants/app_colors.dart';
-import '../widgets/app_bottom_nav.dart';
 import '../widgets/filters_bottom_sheet.dart';
 
 class DiscoverScreen extends StatefulWidget {
@@ -270,7 +269,6 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
           ),
         ),
       ),
-      bottomNavigationBar: const AppBottomNavBar(selectedIndex: 1),
     );
   }
 }

@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import '../constants/app_colors.dart';
-import '../widgets/app_bottom_nav.dart';
 import 'notifications_screen.dart';
 import 'profile_tab_screen.dart';
 
@@ -215,7 +214,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
           ),
         ),
       ),
-      bottomNavigationBar: const AppBottomNavBar(selectedIndex: 3),
     );
   }
 }

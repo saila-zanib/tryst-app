@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import '../constants/app_colors.dart';
-import '../widgets/app_bottom_nav.dart';
 import 'chat_conversation_screen.dart';
 import 'create_group_screen.dart';
 
@@ -268,7 +267,6 @@ class _ChatsScreenState extends State<ChatsScreen> {
           ),
         ),
       ),
-      bottomNavigationBar: const AppBottomNavBar(selectedIndex: 0),
     );
   }
 }

@@ -3,7 +3,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import '../constants/app_colors.dart';
 import '../widgets/primary_button.dart';
-import 'chats_screen.dart';
+import '../widgets/app_bottom_nav.dart';
 
 class NotificationPermissionScreen extends StatelessWidget {
   const NotificationPermissionScreen({super.key});
@@ -131,7 +131,7 @@ class NotificationPermissionScreen extends StatelessWidget {
                               Navigator.pushAndRemoveUntil(
                                 context,
                                 MaterialPageRoute(
-                                  builder: (context) => const ChatsScreen(),
+                                  builder: (context) => const MainNavScreen(),
                                 ),
                                 (route) => false,
                               );
@@ -146,7 +146,7 @@ class NotificationPermissionScreen extends StatelessWidget {
                             Navigator.pushAndRemoveUntil(
                               context,
                               MaterialPageRoute(
-                                builder: (context) => const ChatsScreen(),
+                                builder: (context) => const MainNavScreen(),
                               ),
                               (route) => false,
                             );

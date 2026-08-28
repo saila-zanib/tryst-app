@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import '../constants/app_colors.dart';
-import '../widgets/app_bottom_nav.dart';
 import 'settings_screen.dart';
 
 class ProfileTabScreen extends StatefulWidget {
@@ -34,7 +33,11 @@ class _ProfileTabScreenState extends State<ProfileTabScreen> {
               Row(
                 children: [
                   IconButton(
-                    onPressed: () => Navigator.pop(context),
+                    onPressed: () {
+                      if (Navigator.canPop(context)) {
+                        Navigator.pop(context);
+                      }
+                    },
                     icon: Icon(Icons.arrow_back_ios, size: 18.sp),
                     padding: EdgeInsets.zero,
                   ),
@@ -180,7 +183,6 @@ class _ProfileTabScreenState extends State<ProfileTabScreen> {
           ),
         ),
       ),
-      bottomNavigationBar: const AppBottomNavBar(selectedIndex: 3),
     );
   }
 }

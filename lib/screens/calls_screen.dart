@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import '../constants/app_colors.dart';
-import '../widgets/app_bottom_nav.dart';
 import 'chat_conversation_screen.dart';
 
 class CallsScreen extends StatefulWidget {
@@ -233,7 +232,6 @@ class _CallsScreenState extends State<CallsScreen> {
           ),
         ),
       ),
-      bottomNavigationBar: const AppBottomNavBar(selectedIndex: 2),
     );
   }
 

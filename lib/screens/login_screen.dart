@@ -5,6 +5,7 @@ import '../constants/app_colors.dart';
 import '../widgets/primary_button.dart';
 import '../widgets/app_text_field.dart';
 import '../widgets/social_button.dart';
+import '../widgets/app_bottom_nav.dart';
 import 'forgot_password_screen.dart';
 import 'create_account_screen.dart';
 
@@ -144,7 +145,12 @@ class _LoginScreenState extends State<LoginScreen> {
                 PrimaryButton(
                   label: "Log in",
                   onPressed: () {
-                    // TODO: Navigate to Home screen once built
+                    Navigator.pushReplacement(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => const MainNavScreen(),
+                      ),
+                    );
                   },
                 ),
 
