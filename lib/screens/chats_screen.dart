@@ -3,7 +3,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import '../constants/app_colors.dart';
 import 'chat_conversation_screen.dart';
-import 'create_group_screen.dart';
+import '../widgets/chat_options_bottom_sheet.dart';
 
 class ChatsScreen extends StatefulWidget {
   const ChatsScreen({super.key});
@@ -86,12 +86,7 @@ class _ChatsScreenState extends State<ChatsScreen> {
                   ),
                   IconButton(
                     onPressed: () {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (context) => const CreateGroupScreen(),
-                        ),
-                      );
+                      showChatOptionsBottomSheet(context);
                     },
                     icon: SvgPicture.asset(
                       'assets/icons/edit_icon.svg',
