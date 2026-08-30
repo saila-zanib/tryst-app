@@ -29,6 +29,7 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
     return Scaffold(
       backgroundColor: const Color(0xFFF7F6F9),
       body: SafeArea(
+        top: false,
         child: LayoutBuilder(
           builder: (context, constraints) {
             return SingleChildScrollView(
@@ -36,12 +37,14 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
                 constraints: BoxConstraints(minHeight: constraints.maxHeight),
                 child: IntrinsicHeight(
                   child: Padding(
-                    padding: EdgeInsets.symmetric(horizontal: 26.w),
+                    padding: EdgeInsets.only(
+                      left: 26.w,
+                      right: 26.w,
+                      top: MediaQuery.of(context).padding.top + 8.h,
+                    ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        SizedBox(height: 8.h),
-
                         IconButton(
                           onPressed: () => Navigator.pop(context),
                           icon: Icon(Icons.arrow_back, size: 22.sp),

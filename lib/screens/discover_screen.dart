@@ -60,13 +60,16 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
     return Scaffold(
       backgroundColor: AppColors.background,
       body: SafeArea(
+        top: false,
         child: Padding(
-          padding: EdgeInsets.only(left: 22.5.w, right: 24.5.w),
+          padding: EdgeInsets.only(
+            left: 22.5.w,
+            right: 24.5.w,
+            top: MediaQuery.of(context).padding.top + 12.h,
+          ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              SizedBox(height: 12.h),
-
               // Header
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,

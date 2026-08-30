@@ -56,9 +56,10 @@ class _AddMembersScreenState extends State<AddMembersScreen> {
     return Scaffold(
       backgroundColor: AppColors.background,
       body: SafeArea(
+        top: false,
         child: Column(
           children: [
-            SizedBox(height: 12.h),
+            SizedBox(height: MediaQuery.of(context).padding.top + 12.h),
 
             // Header
             Padding(

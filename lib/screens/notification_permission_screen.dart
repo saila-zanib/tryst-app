@@ -13,6 +13,7 @@ class NotificationPermissionScreen extends StatelessWidget {
     return Scaffold(
       backgroundColor: AppColors.background,
       body: SafeArea(
+        top: false,
         child: LayoutBuilder(
           builder: (context, constraints) {
             return SingleChildScrollView(
@@ -20,11 +21,13 @@ class NotificationPermissionScreen extends StatelessWidget {
                 constraints: BoxConstraints(minHeight: constraints.maxHeight),
                 child: IntrinsicHeight(
                   child: Padding(
-                    padding: EdgeInsets.symmetric(horizontal: 24.w),
+                    padding: EdgeInsets.only(
+                      left: 24.w,
+                      right: 24.w,
+                      top: MediaQuery.of(context).padding.top + 8.h,
+                    ),
                     child: Column(
                       children: [
-                        SizedBox(height: 8.h),
-
                         Align(
                           alignment: Alignment.centerLeft,
                           child: IconButton(

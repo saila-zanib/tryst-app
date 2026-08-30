@@ -47,8 +47,11 @@ class _ChatConversationScreenState extends State<ChatConversationScreen> {
     return Scaffold(
       backgroundColor: AppColors.background,
       body: SafeArea(
+        top: false,
         child: Column(
           children: [
+            SizedBox(height: MediaQuery.of(context).padding.top),
+
             // Header
             SizedBox(
               height: 41.h,

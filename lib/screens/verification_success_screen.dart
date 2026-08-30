@@ -12,6 +12,7 @@ class VerificationSuccessScreen extends StatelessWidget {
     return Scaffold(
       backgroundColor: AppColors.background,
       body: SafeArea(
+        top: false,
         child: LayoutBuilder(
           builder: (context, constraints) {
             return SingleChildScrollView(
@@ -19,11 +20,13 @@ class VerificationSuccessScreen extends StatelessWidget {
                 constraints: BoxConstraints(minHeight: constraints.maxHeight),
                 child: IntrinsicHeight(
                   child: Padding(
-                    padding: EdgeInsets.symmetric(horizontal: 26.w),
+                    padding: EdgeInsets.only(
+                      left: 26.w,
+                      right: 26.w,
+                      top: MediaQuery.of(context).padding.top + 8.h,
+                    ),
                     child: Column(
                       children: [
-                        SizedBox(height: 8.h),
-
                         Align(
                           alignment: Alignment.centerLeft,
                           child: IconButton(

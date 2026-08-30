@@ -65,13 +65,16 @@ class _ChatsScreenState extends State<ChatsScreen> {
     return Scaffold(
       backgroundColor: AppColors.background,
       body: SafeArea(
+        top: false,
         child: Padding(
-          padding: EdgeInsets.only(left: 20.w, right: 16.w),
+          padding: EdgeInsets.only(
+            left: 20.w,
+            right: 16.w,
+            top: MediaQuery.of(context).padding.top + 12.h,
+          ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              SizedBox(height: 12.h),
-
               // Header
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,

@@ -38,51 +38,54 @@ class _MainNavScreenState extends State<MainNavScreen> {
         index: _currentIndex,
         children: _tabs,
       ),
-      bottomNavigationBar: Container(
-        padding: EdgeInsets.symmetric(vertical: 10.h),
-        decoration: BoxDecoration(
-          color: const Color(0xFFF7F6F9),
-          boxShadow: [
-            BoxShadow(
-              color: const Color(0x4DCFCFCF),
-              blurRadius: 8.r,
-              offset: const Offset(0, -2),
-            ),
-          ],
-        ),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceAround,
-          children: List.generate(_navItems.length, (index) {
-            final isSelected = _currentIndex == index;
-            final item = _navItems[index];
-            return GestureDetector(
-              onTap: () => setState(() => _currentIndex = index),
-              behavior: HitTestBehavior.opaque,
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  SvgPicture.asset(
-                    item.icon,
-                    height: 24.h,
-                    colorFilter: ColorFilter.mode(
-                      isSelected ? AppColors.primary : AppColors.textGrey,
-                      BlendMode.srcIn,
-                    ),
-                  ),
-                  SizedBox(height: 4.h),
-                  Text(
-                    item.label,
-                    style: TextStyle(
-                      fontSize: 12.sp,
-                      fontFamily: 'Inter',
-                      fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
-                      color: isSelected ? AppColors.primary : AppColors.textGrey,
-                    ),
-                  ),
-                ],
+      bottomNavigationBar: SafeArea(
+        top: false,
+        child: Container(
+          padding: EdgeInsets.symmetric(vertical: 10.h),
+          decoration: BoxDecoration(
+            color: const Color(0xFFF7F6F9),
+            boxShadow: [
+              BoxShadow(
+                color: const Color(0x4DCFCFCF),
+                blurRadius: 8.r,
+                offset: const Offset(0, -2),
               ),
-            );
-          }),
+            ],
+          ),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceAround,
+            children: List.generate(_navItems.length, (index) {
+              final isSelected = _currentIndex == index;
+              final item = _navItems[index];
+              return GestureDetector(
+                onTap: () => setState(() => _currentIndex = index),
+                behavior: HitTestBehavior.opaque,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    SvgPicture.asset(
+                      item.icon,
+                      height: 24.h,
+                      colorFilter: ColorFilter.mode(
+                        isSelected ? AppColors.primary : AppColors.textGrey,
+                        BlendMode.srcIn,
+                      ),
+                    ),
+                    SizedBox(height: 4.h),
+                    Text(
+                      item.label,
+                      style: TextStyle(
+                        fontSize: 12.sp,
+                        fontFamily: 'Inter',
+                        fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
+                        color: isSelected ? AppColors.primary : AppColors.textGrey,
+                      ),
+                    ),
+                  ],
+                ),
+              );
+            }),
+          ),
         ),
       ),
     );

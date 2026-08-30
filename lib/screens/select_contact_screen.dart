@@ -50,13 +50,16 @@ class _SelectContactScreenState extends State<SelectContactScreen> {
     return Scaffold(
       backgroundColor: AppColors.background,
       body: SafeArea(
+        top: false,
         child: Padding(
-          padding: EdgeInsets.symmetric(horizontal: 20.w),
+          padding: EdgeInsets.only(
+            left: 20.w,
+            right: 20.w,
+            top: MediaQuery.of(context).padding.top + 12.h,
+          ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              SizedBox(height: 12.h),
-
               // Header
               Row(
                 children: [
