@@ -110,14 +110,14 @@ class _CallsScreenState extends State<CallsScreen> {
               Row(
                 children: [
                   _buildTab("All", 0),
-                  SizedBox(width: 100.13.w),
+                  SizedBox(width: 50.w),
                   _buildTab("Voice", 1),
-                  SizedBox(width: 81.18.w),
+                  SizedBox(width: 40.w),
                   _buildTab("Video", 2),
                 ],
               ),
 
-              SizedBox(height: 46.37.h),
+              SizedBox(height: 24.h),
 
               Text(
                 "Recent",
@@ -128,7 +128,7 @@ class _CallsScreenState extends State<CallsScreen> {
                 ),
               ),
 
-              SizedBox(height: 25.h),
+              SizedBox(height: 12.h),
 
               // Calls list
               Expanded(
