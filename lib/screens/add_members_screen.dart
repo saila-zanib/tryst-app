@@ -161,6 +161,7 @@ class _AddMembersScreenState extends State<AddMembersScreen> {
                         _users[index]['selected'] = !isSelected;
                       });
                     },
+                    behavior: HitTestBehavior.opaque,
                     child: SizedBox(
                       height: 59.h,
                       child: Row(
