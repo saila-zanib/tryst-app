@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import '../constants/app_colors.dart';
+import '../widgets/attachment_bottom_sheet.dart';
 import 'group_details_screen.dart';
 
 class ChatConversationScreen extends StatefulWidget {
@@ -21,6 +22,7 @@ class ChatConversationScreen extends StatefulWidget {
 
 class _ChatConversationScreenState extends State<ChatConversationScreen> {
   final TextEditingController _controller = TextEditingController();
+  bool _isComposing = false;
 
   static const Color _messageTextColor = Color(0xFF525255);
   static const Color _timeTextColor = Color(0xFFAFAFAF);
@@ -37,9 +39,48 @@ class _ChatConversationScreenState extends State<ChatConversationScreen> {
   ];
 
   @override
+  void initState() {
+    super.initState();
+    _controller.addListener(() {
+      final hasText = _controller.text.trim().isNotEmpty;
+      if (hasText != _isComposing) {
+        setState(() => _isComposing = hasText);
+      }
+    });
+  }
+
+  @override
   void dispose() {
     _controller.dispose();
     super.dispose();
+  }
+
+  void _sendMessage() {
+    final text = _controller.text.trim();
+    if (text.isEmpty) return;
+    setState(() {
+      _messages.add({
+        'text': text,
+        'time': 'Now',
+        'isMe': true,
+      });
+      _controller.clear();
+    });
+  }
+
+  void _showAttachmentOptions() {
+    AttachmentBottomSheet.show(
+      context,
+      onFilesTap: () {
+        // TODO: open file picker
+      },
+      onGalleryTap: () {
+        // TODO: open gallery picker
+      },
+      onCameraTap: () {
+        // TODO: open camera
+      },
+    );
   }
 
   @override
@@ -189,7 +230,7 @@ class _ChatConversationScreenState extends State<ChatConversationScreen> {
             // Footer with input bar
             Container(
               width: double.infinity,
-              height: 87.h,
+              constraints: BoxConstraints(minHeight: 87.h),
               decoration: BoxDecoration(
                 color: const Color(0xFFF7F6F9),
                 boxShadow: [
@@ -203,33 +244,46 @@ class _ChatConversationScreenState extends State<ChatConversationScreen> {
               child: Padding(
                 padding: EdgeInsets.fromLTRB(15.w, 15.h, 16.5.w, 24.5.h),
                 child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.center,
+                  crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
                     // Message pill (emoji + text field + attachment)
                     Expanded(
                       child: Container(
-                        height: 47.5.h,
-                        padding: EdgeInsets.symmetric(horizontal: 16.w),
+                        constraints: BoxConstraints(
+                          minHeight: 47.5.h,
+                          maxHeight: 120.h,
+                        ),
+                        padding: EdgeInsets.symmetric(
+                          horizontal: 16.w,
+                          vertical: 8.h,
+                        ),
                         decoration: BoxDecoration(
                           color: const Color(0xFFEEEDF1),
-                          borderRadius: BorderRadius.circular(30.r),
+                          borderRadius: BorderRadius.circular(24.r),
                           border: Border.all(
                             color: const Color(0xFFF3F3F3),
                             width: 1,
                           ),
                         ),
                         child: Row(
-                          crossAxisAlignment: CrossAxisAlignment.center,
+                          crossAxisAlignment: CrossAxisAlignment.end,
                           children: [
-                            SvgPicture.asset(
-                              'assets/icons/emoji_icon.svg',
-                              width: 18.w,
-                              height: 18.w,
+                            Padding(
+                              padding: EdgeInsets.only(bottom: 4.h),
+                              child: SvgPicture.asset(
+                                'assets/icons/emoji_icon.svg',
+                                width: 18.w,
+                                height: 18.w,
+                              ),
                             ),
                             SizedBox(width: 8.w),
                             Expanded(
                               child: TextField(
                                 controller: _controller,
+                                minLines: 1,
+                                maxLines: 5,
+                                keyboardType: TextInputType.multiline,
+                                textInputAction: TextInputAction.newline,
                                 decoration: InputDecoration(
                                   hintText: "Type a message...",
                                   hintStyle: TextStyle(
@@ -238,15 +292,21 @@ class _ChatConversationScreenState extends State<ChatConversationScreen> {
                                   ),
                                   border: InputBorder.none,
                                   isCollapsed: true,
-                                  contentPadding: EdgeInsets.zero,
+                                  contentPadding: EdgeInsets.symmetric(vertical: 6.h),
                                 ),
                               ),
                             ),
                             SizedBox(width: 8.w),
-                            SvgPicture.asset(
-                              'assets/icons/attachment_icon.svg',
-                              width: 18.w,
-                              height: 18.w,
+                            Padding(
+                              padding: EdgeInsets.only(bottom: 4.h),
+                              child: GestureDetector(
+                                onTap: _showAttachmentOptions,
+                                child: SvgPicture.asset(
+                                  'assets/icons/attachment_icon.svg',
+                                  width: 18.w,
+                                  height: 18.w,
+                                ),
+                              ),
                             ),
                           ],
                         ),
@@ -255,9 +315,9 @@ class _ChatConversationScreenState extends State<ChatConversationScreen> {
 
                     SizedBox(width: 10.w),
 
-                    // Standalone mic button
+                    // Standalone mic/send button
                     GestureDetector(
-                      onTap: () {},
+                      onTap: _isComposing ? _sendMessage : () {},
                       child: Container(
                         width: 47.5.h,
                         height: 47.5.h,
@@ -266,15 +326,21 @@ class _ChatConversationScreenState extends State<ChatConversationScreen> {
                           color: AppColors.primary,
                         ),
                         child: Center(
-                          child: SvgPicture.asset(
-                            'assets/icons/mic_icon.svg',
-                            width: 18.w,
-                            height: 18.w,
-                            colorFilter: const ColorFilter.mode(
-                              Colors.white,
-                              BlendMode.srcIn,
-                            ),
-                          ),
+                          child: _isComposing
+                              ? Icon(
+                                  Icons.send,
+                                  color: Colors.white,
+                                  size: 20.sp,
+                                )
+                              : SvgPicture.asset(
+                                  'assets/icons/mic_icon.svg',
+                                  width: 18.w,
+                                  height: 18.w,
+                                  colorFilter: const ColorFilter.mode(
+                                    Colors.white,
+                                    BlendMode.srcIn,
+                                  ),
+                                ),
                         ),
                       ),
                     ),

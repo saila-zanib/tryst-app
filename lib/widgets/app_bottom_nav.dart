@@ -43,7 +43,7 @@ class _MainNavScreenState extends State<MainNavScreen> {
         child: Container(
           padding: EdgeInsets.symmetric(vertical: 10.h),
           decoration: BoxDecoration(
-            color: const Color(0xFFF7F6F9),
+            color: const Color(0xFFFFFFFF),
             boxShadow: [
               BoxShadow(
                 color: const Color(0x4DCFCFCF),

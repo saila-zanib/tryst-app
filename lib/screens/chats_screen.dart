@@ -173,6 +173,7 @@ class _ChatsScreenState extends State<ChatsScreen> {
                           ),
                         );
                       },
+                      behavior: HitTestBehavior.opaque,
                       child: SizedBox(
                         height: 59.h,
                         child: Row(
