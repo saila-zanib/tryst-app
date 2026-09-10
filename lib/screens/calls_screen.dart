@@ -128,7 +128,7 @@ class _CallsScreenState extends State<CallsScreen> {
                 ),
               ),
 
-              SizedBox(height: 12.h),
+              SizedBox(height: 4.h),
 
               // Calls list
               Expanded(

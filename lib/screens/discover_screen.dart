@@ -183,7 +183,7 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
                 ),
               ),
 
-              SizedBox(height: 12.h),
+              SizedBox(height: 4.h),
 
               // People list
               Expanded(
