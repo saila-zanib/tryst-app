@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import '../constants/app_colors.dart';
 import '../widgets/primary_button.dart';
 import '../widgets/app_text_field.dart';
@@ -23,6 +24,7 @@ class _CreateAccountScreenState extends State<CreateAccountScreen> {
   bool _obscurePassword = true;
   bool _obscureConfirmPassword = true;
   bool _agreedToTerms = false;
+  bool _isLoading = false;
 
   @override
   void dispose() {
@@ -31,6 +33,72 @@ class _CreateAccountScreenState extends State<CreateAccountScreen> {
     _passwordController.dispose();
     _confirmPasswordController.dispose();
     super.dispose();
+  }
+
+  void _showMessage(String message) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(message)),
+    );
+  }
+
+  Future<void> _signUp() async {
+    final name = _nameController.text.trim();
+    final email = _emailController.text.trim();
+    final password = _passwordController.text;
+    final confirm = _confirmPasswordController.text;
+
+    if (name.isEmpty || email.isEmpty || password.isEmpty) {
+      _showMessage("Please fill in all fields");
+      return;
+    }
+    if (password != confirm) {
+      _showMessage("Passwords do not match");
+      return;
+    }
+    if (!_agreedToTerms) {
+      _showMessage("Please agree to the terms to continue");
+      return;
+    }
+
+    setState(() => _isLoading = true);
+
+    try {
+      final credential =
+          await FirebaseAuth.instance.createUserWithEmailAndPassword(
+        email: email,
+        password: password,
+      );
+      await credential.user?.updateDisplayName(name);
+
+      if (!mounted) return;
+      Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (context) => const OtpVerificationScreen(),
+        ),
+      );
+    } on FirebaseAuthException catch (e) {
+      String message;
+      switch (e.code) {
+        case 'email-already-in-use':
+          message = "This email is already registered";
+          break;
+        case 'invalid-email':
+          message = "That email address is not valid";
+          break;
+        case 'weak-password':
+          message = "Password must be at least 6 characters";
+          break;
+        case 'network-request-failed':
+          message = "No internet connection";
+          break;
+        default:
+          message = "Sign up failed (${e.code}): ${e.message}";
+      }
+      if (mounted) _showMessage(message);
+    } finally {
+      if (mounted) setState(() => _isLoading = false);
+    }
   }
 
   @override
@@ -218,14 +286,10 @@ class _CreateAccountScreenState extends State<CreateAccountScreen> {
                 SizedBox(height: 18.h),
 
                 PrimaryButton(
-                  label: "Create Account",
+                  label: _isLoading ? "Creating account..." : "Create Account",
                   onPressed: () {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (context) => const OtpVerificationScreen(),
-                      ),
-                    );
+                    if (_isLoading) return;
+                    _signUp();
                   },
                 ),
 
