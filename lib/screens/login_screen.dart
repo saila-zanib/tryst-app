@@ -1,13 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import '../constants/app_colors.dart';
 import '../widgets/primary_button.dart';
 import '../widgets/app_text_field.dart';
 import '../widgets/social_button.dart';
-import '../widgets/app_bottom_nav.dart';
 import 'forgot_password_screen.dart';
 import 'create_account_screen.dart';
+import 'chats_screen.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -20,12 +21,70 @@ class _LoginScreenState extends State<LoginScreen> {
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
   bool _obscurePassword = true;
+  bool _isLoading = false;
 
   @override
   void dispose() {
     _emailController.dispose();
     _passwordController.dispose();
     super.dispose();
+  }
+
+  void _showMessage(String message) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(message)),
+    );
+  }
+
+  Future<void> _login() async {
+    final email = _emailController.text.trim();
+    final password = _passwordController.text;
+
+    if (email.isEmpty || password.isEmpty) {
+      _showMessage("Please enter your email and password");
+      return;
+    }
+
+    setState(() => _isLoading = true);
+
+    try {
+      await FirebaseAuth.instance.signInWithEmailAndPassword(
+        email: email,
+        password: password,
+      );
+
+      if (!mounted) return;
+      Navigator.pushAndRemoveUntil(
+        context,
+        MaterialPageRoute(builder: (context) => const ChatsScreen()),
+        (route) => false,
+      );
+    } on FirebaseAuthException catch (e) {
+      String message;
+      switch (e.code) {
+        case 'invalid-email':
+          message = "That email address is not valid";
+          break;
+        case 'user-not-found':
+        case 'wrong-password':
+        case 'invalid-credential':
+          message = "Wrong email or password";
+          break;
+        case 'too-many-requests':
+          message = "Too many attempts. Please try again later";
+          break;
+        case 'network-request-failed':
+          message = "No internet connection";
+          break;
+        default:
+          message = "Login failed (${e.code}): ${e.message}";
+      }
+      if (mounted) _showMessage(message);
+    } catch (e) {
+      if (mounted) _showMessage("Something went wrong: $e");
+    } finally {
+      if (mounted) setState(() => _isLoading = false);
+    }
   }
 
   @override
@@ -35,15 +94,13 @@ class _LoginScreenState extends State<LoginScreen> {
       body: SafeArea(
         top: false,
         child: Padding(
-          padding: EdgeInsets.only(
-            left: 26.w,
-            right: 26.w,
-            top: MediaQuery.of(context).padding.top + 8.h,
-          ),
+          padding: EdgeInsets.symmetric(horizontal: 26.w),
           child: SingleChildScrollView(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
+                SizedBox(height: MediaQuery.of(context).padding.top + 8.h),
+
                 IconButton(
                   onPressed: () => Navigator.pop(context),
                   icon: Icon(Icons.arrow_back, size: 22.sp),
@@ -146,14 +203,10 @@ class _LoginScreenState extends State<LoginScreen> {
                 SizedBox(height: 16.h),
 
                 PrimaryButton(
-                  label: "Log in",
+                  label: _isLoading ? "Logging in..." : "Log in",
                   onPressed: () {
-                    Navigator.pushReplacement(
-                      context,
-                      MaterialPageRoute(
-                        builder: (context) => const MainNavScreen(),
-                      ),
-                    );
+                    if (_isLoading) return;
+                    _login();
                   },
                 ),
 

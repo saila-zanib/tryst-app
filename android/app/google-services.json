@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "691131808918",
+    "project_id": "tryst-b0546",
+    "storage_bucket": "tryst-b0546.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:691131808918:android:66de039bae5c86b14c56b7",
+        "android_client_info": {
+          "package_name": "com.example.tryst_app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyA1D8UDxC8uTLZIXH8VjK79AEGqprTxn8Y"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
