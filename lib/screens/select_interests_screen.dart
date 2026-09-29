@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
 import '../constants/app_colors.dart';
 import '../widgets/primary_button.dart';
 import 'notification_permission_screen.dart';
@@ -14,6 +16,7 @@ class SelectInterestsScreen extends StatefulWidget {
 
 class _SelectInterestsScreenState extends State<SelectInterestsScreen> {
   static const Color _unselectedColor = Color(0xFF2B2A2F);
+  bool _isLoading = false;
 
   final List<Map<String, dynamic>> _interests = [
     {
@@ -91,6 +94,45 @@ class _SelectInterestsScreenState extends State<SelectInterestsScreen> {
       'iconHeight': 16.63,
     },
   ];
+
+  void _showMessage(String message) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(message)),
+    );
+  }
+
+  Future<void> _saveInterests() async {
+    final selected = _interests
+        .where((interest) => interest['selected'] == true)
+        .map((interest) => interest['label'] as String)
+        .toList();
+
+    final user = FirebaseAuth.instance.currentUser;
+    if (user == null) {
+      _showMessage("No logged in user found");
+      return;
+    }
+
+    setState(() => _isLoading = true);
+
+    try {
+      await FirebaseFirestore.instance.collection('users').doc(user.uid).set({
+        'interests': selected,
+      }, SetOptions(merge: true));
+
+      if (!mounted) return;
+      Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (context) => const NotificationPermissionScreen(),
+        ),
+      );
+    } catch (e) {
+      if (mounted) _showMessage("Failed to save interests: $e");
+    } finally {
+      if (mounted) setState(() => _isLoading = false);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -227,15 +269,10 @@ class _SelectInterestsScreenState extends State<SelectInterestsScreen> {
               SizedBox(height: 16.h),
 
               PrimaryButton(
-                label: "Continue",
+                label: _isLoading ? "Saving..." : "Continue",
                 onPressed: () {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (context) =>
-                          const NotificationPermissionScreen(),
-                    ),
-                  );
+                  if (_isLoading) return;
+                  _saveInterests();
                 },
               ),
 
