@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import '../constants/app_colors.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'login_screen.dart';
 import 'settings_screen.dart';
 
 class ProfileTabScreen extends StatefulWidget {
@@ -17,6 +19,16 @@ class _ProfileTabScreenState extends State<ProfileTabScreen> {
   final String _name = "Sarah Khan";
   final String _handle = "@sarah.k";
   final String _avatar = "assets/images/ellipse_17_6.png";
+
+  Future<void> _logout() async {
+    await FirebaseAuth.instance.signOut();
+    if (!mounted) return;
+    Navigator.pushAndRemoveUntil(
+      context,
+      MaterialPageRoute(builder: (context) => const LoginScreen()),
+      (route) => false,
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -176,7 +188,7 @@ class _ProfileTabScreenState extends State<ProfileTabScreen> {
                 iconWidth: 20,
                 iconHeight: 20,
                 color: Colors.red,
-                onTap: () {},
+                onTap: () => _logout(),
               ),
 
               const Spacer(),

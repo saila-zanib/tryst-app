@@ -8,7 +8,7 @@ import '../widgets/app_text_field.dart';
 import '../widgets/social_button.dart';
 import 'forgot_password_screen.dart';
 import 'create_account_screen.dart';
-import 'chats_screen.dart';
+import '../widgets/app_bottom_nav.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -56,7 +56,7 @@ class _LoginScreenState extends State<LoginScreen> {
       if (!mounted) return;
       Navigator.pushAndRemoveUntil(
         context,
-        MaterialPageRoute(builder: (context) => const ChatsScreen()),
+                MaterialPageRoute(builder: (context) => const MainNavScreen()),
         (route) => false,
       );
     } on FirebaseAuthException catch (e) {

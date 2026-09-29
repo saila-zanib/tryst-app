@@ -5,7 +5,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import '../constants/app_colors.dart';
 import 'onboarding_screen.dart';
-import 'chats_screen.dart';
+import '../widgets/app_bottom_nav.dart';
 
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
@@ -44,7 +44,7 @@ class _SplashScreenState extends State<SplashScreen>
           context,
           MaterialPageRoute(
             builder: (context) =>
-                user != null ? const ChatsScreen() : const OnboardingScreen(),
+                                user != null ? const MainNavScreen() : const OnboardingScreen(),
           ),
         );
       }
