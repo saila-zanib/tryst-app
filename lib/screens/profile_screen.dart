@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
 import '../constants/app_colors.dart';
 import '../widgets/primary_button.dart';
 import 'select_interests_screen.dart';
@@ -17,6 +19,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
   final _usernameController = TextEditingController();
   final _bioController = TextEditingController();
   int _bioLength = 0;
+  bool _isLoading = false;
 
   @override
   void initState() {
@@ -34,6 +37,53 @@ class _ProfileScreenState extends State<ProfileScreen> {
     _usernameController.dispose();
     _bioController.dispose();
     super.dispose();
+  }
+
+  void _showMessage(String message) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(message)),
+    );
+  }
+
+  Future<void> _saveProfile() async {
+    final name = _nameController.text.trim();
+    final username = _usernameController.text.trim();
+    final bio = _bioController.text.trim();
+
+    if (name.isEmpty || username.isEmpty) {
+      _showMessage("Please enter your name and username");
+      return;
+    }
+
+    final user = FirebaseAuth.instance.currentUser;
+    if (user == null) {
+      _showMessage("No logged in user found");
+      return;
+    }
+
+    setState(() => _isLoading = true);
+
+    try {
+      await FirebaseFirestore.instance.collection('users').doc(user.uid).set({
+        'name': name,
+        'username': username,
+        'bio': bio,
+        'email': user.email,
+        'createdAt': FieldValue.serverTimestamp(),
+      }, SetOptions(merge: true));
+
+      if (!mounted) return;
+      Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (context) => const SelectInterestsScreen(),
+        ),
+      );
+    } catch (e) {
+      if (mounted) _showMessage("Failed to save profile: $e");
+    } finally {
+      if (mounted) setState(() => _isLoading = false);
+    }
   }
 
   @override
@@ -205,14 +255,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 SizedBox(height: 24.h),
 
                 PrimaryButton(
-                  label: "Continue",
+                  label: _isLoading ? "Saving..." : "Continue",
                   onPressed: () {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (context) => const SelectInterestsScreen(),
-                      ),
-                    );
+                    if (_isLoading) return;
+                    _saveProfile();
                   },
                 ),
 
