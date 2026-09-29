@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import '../constants/app_colors.dart';
 import '../widgets/app_text_field.dart';
-import 'reset_password_screen.dart';
 
 class ForgotPasswordScreen extends StatefulWidget {
   const ForgotPasswordScreen({super.key});
@@ -13,11 +13,55 @@ class ForgotPasswordScreen extends StatefulWidget {
 
 class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
   final _emailController = TextEditingController();
+  bool _isLoading = false;
 
   @override
   void dispose() {
     _emailController.dispose();
     super.dispose();
+  }
+
+  void _showMessage(String message) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(message)),
+    );
+  }
+
+  Future<void> _sendResetEmail() async {
+    final email = _emailController.text.trim();
+
+    if (email.isEmpty) {
+      _showMessage("Please enter your email");
+      return;
+    }
+
+    setState(() => _isLoading = true);
+
+    try {
+      await FirebaseAuth.instance.sendPasswordResetEmail(email: email);
+
+      if (!mounted) return;
+      _showMessage("Password reset link sent. Please check your email.");
+      Navigator.pop(context);
+    } on FirebaseAuthException catch (e) {
+      String message;
+      switch (e.code) {
+        case 'user-not-found':
+          message = "No account found with this email";
+          break;
+        case 'invalid-email':
+          message = "That email address is not valid";
+          break;
+        case 'network-request-failed':
+          message = "No internet connection";
+          break;
+        default:
+          message = "Failed to send reset email (${e.code}): ${e.message}";
+      }
+      if (mounted) _showMessage(message);
+    } finally {
+      if (mounted) setState(() => _isLoading = false);
+    }
   }
 
   @override
@@ -91,7 +135,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
 
                         const Expanded(child: SizedBox()),
 
-                        // Send OTP button
+                        // Send reset link button
                         SizedBox(
                           width: 327.w,
                           height: 50.h,
@@ -103,16 +147,11 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                               ),
                             ),
                             onPressed: () {
-                              Navigator.push(
-                                context,
-                                MaterialPageRoute(
-                                  builder: (context) =>
-                                      const ResetPasswordScreen(),
-                                ),
-                              );
+                              if (_isLoading) return;
+                              _sendResetEmail();
                             },
                             child: Text(
-                              "Send OTP",
+                              _isLoading ? "Sending..." : "Send Reset Link",
                               style: TextStyle(
                                 fontFamily: 'Inter',
                                 fontSize: 15.44.sp,
