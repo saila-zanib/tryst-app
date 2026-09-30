@@ -2,8 +2,9 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
-import 'package:firebase_auth/firebase_auth.dart';
+import 'package:provider/provider.dart';
 import '../constants/app_colors.dart';
+import '../providers/auth_provider.dart';
 import 'onboarding_screen.dart';
 import '../widgets/app_bottom_nav.dart';
 
@@ -38,16 +39,15 @@ class _SplashScreenState extends State<SplashScreen>
     _animationController.forward();
 
     Timer(const Duration(seconds: 3), () {
-      if (mounted) {
-        final user = FirebaseAuth.instance.currentUser;
-        Navigator.pushReplacement(
-          context,
-          MaterialPageRoute(
-            builder: (context) =>
-                                user != null ? const MainNavScreen() : const OnboardingScreen(),
-          ),
-        );
-      }
+      if (!mounted) return;
+      final isLoggedIn = context.read<AppAuthProvider>().isLoggedIn;
+      Navigator.pushReplacement(
+        context,
+        MaterialPageRoute(
+          builder: (context) =>
+              isLoggedIn ? const MainNavScreen() : const OnboardingScreen(),
+        ),
+      );
     });
   }
 
