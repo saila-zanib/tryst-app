@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:firebase_auth/firebase_auth.dart';
+import 'package:provider/provider.dart';
 import '../constants/app_colors.dart';
+import '../providers/auth_provider.dart';
 import '../widgets/app_text_field.dart';
 
 class ForgotPasswordScreen extends StatefulWidget {
@@ -13,7 +14,6 @@ class ForgotPasswordScreen extends StatefulWidget {
 
 class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
   final _emailController = TextEditingController();
-  bool _isLoading = false;
 
   @override
   void dispose() {
@@ -35,37 +35,23 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
       return;
     }
 
-    setState(() => _isLoading = true);
+    final authProvider = context.read<AppAuthProvider>();
+    final success = await authProvider.sendPasswordReset(email);
 
-    try {
-      await FirebaseAuth.instance.sendPasswordResetEmail(email: email);
+    if (!mounted) return;
 
-      if (!mounted) return;
+    if (success) {
       _showMessage("Password reset link sent. Please check your email.");
       Navigator.pop(context);
-    } on FirebaseAuthException catch (e) {
-      String message;
-      switch (e.code) {
-        case 'user-not-found':
-          message = "No account found with this email";
-          break;
-        case 'invalid-email':
-          message = "That email address is not valid";
-          break;
-        case 'network-request-failed':
-          message = "No internet connection";
-          break;
-        default:
-          message = "Failed to send reset email (${e.code}): ${e.message}";
-      }
-      if (mounted) _showMessage(message);
-    } finally {
-      if (mounted) setState(() => _isLoading = false);
+    } else {
+      _showMessage(authProvider.errorMessage ?? "Failed to send reset email");
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    final isLoading = context.watch<AppAuthProvider>().isLoading;
+
     return Scaffold(
       backgroundColor: AppColors.background,
       body: SafeArea(
@@ -147,11 +133,11 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                               ),
                             ),
                             onPressed: () {
-                              if (_isLoading) return;
+                              if (isLoading) return;
                               _sendResetEmail();
                             },
                             child: Text(
-                              _isLoading ? "Sending..." : "Send Reset Link",
+                              isLoading ? "Sending..." : "Send Reset Link",
                               style: TextStyle(
                                 fontFamily: 'Inter',
                                 fontSize: 15.44.sp,
