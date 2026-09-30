@@ -5,6 +5,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import '../constants/app_colors.dart';
 import '../widgets/filters_bottom_sheet.dart';
+import 'chat_conversation_screen.dart';
 
 class DiscoverScreen extends StatefulWidget {
   const DiscoverScreen({super.key});
@@ -263,8 +264,16 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
                               SizedBox(width: 8.w),
                               OutlinedButton(
                                 onPressed: () {
-                                  // TODO: wire this up when we build
-                                  // chat creation in the next step
+                                  Navigator.push(
+                                    context,
+                                    MaterialPageRoute(
+                                      builder: (context) =>
+                                          ChatConversationScreen(
+                                        name: name,
+                                        otherUserId: people[index].id,
+                                      ),
+                                    ),
+                                  );
                                 },
                                 style: OutlinedButton.styleFrom(
                                   side: BorderSide(color: AppColors.primary),
