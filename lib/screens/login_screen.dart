@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
-import 'package:firebase_auth/firebase_auth.dart';
+import 'package:provider/provider.dart';
 import '../constants/app_colors.dart';
+import '../providers/auth_provider.dart';
 import '../widgets/primary_button.dart';
 import '../widgets/app_text_field.dart';
 import '../widgets/social_button.dart';
@@ -21,7 +22,6 @@ class _LoginScreenState extends State<LoginScreen> {
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
   bool _obscurePassword = true;
-  bool _isLoading = false;
 
   @override
   void dispose() {
@@ -45,50 +45,26 @@ class _LoginScreenState extends State<LoginScreen> {
       return;
     }
 
-    setState(() => _isLoading = true);
+    final authProvider = context.read<AppAuthProvider>();
+    final success = await authProvider.login(email, password);
 
-    try {
-      await FirebaseAuth.instance.signInWithEmailAndPassword(
-        email: email,
-        password: password,
-      );
+    if (!mounted) return;
 
-      if (!mounted) return;
+    if (success) {
       Navigator.pushAndRemoveUntil(
         context,
-                MaterialPageRoute(builder: (context) => const MainNavScreen()),
+        MaterialPageRoute(builder: (context) => const MainNavScreen()),
         (route) => false,
       );
-    } on FirebaseAuthException catch (e) {
-      String message;
-      switch (e.code) {
-        case 'invalid-email':
-          message = "That email address is not valid";
-          break;
-        case 'user-not-found':
-        case 'wrong-password':
-        case 'invalid-credential':
-          message = "Wrong email or password";
-          break;
-        case 'too-many-requests':
-          message = "Too many attempts. Please try again later";
-          break;
-        case 'network-request-failed':
-          message = "No internet connection";
-          break;
-        default:
-          message = "Login failed (${e.code}): ${e.message}";
-      }
-      if (mounted) _showMessage(message);
-    } catch (e) {
-      if (mounted) _showMessage("Something went wrong: $e");
-    } finally {
-      if (mounted) setState(() => _isLoading = false);
+    } else {
+      _showMessage(authProvider.errorMessage ?? "Login failed");
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    final isLoading = context.watch<AppAuthProvider>().isLoading;
+
     return Scaffold(
       backgroundColor: AppColors.background,
       body: SafeArea(
@@ -203,9 +179,9 @@ class _LoginScreenState extends State<LoginScreen> {
                 SizedBox(height: 16.h),
 
                 PrimaryButton(
-                  label: _isLoading ? "Logging in..." : "Log in",
+                  label: isLoading ? "Logging in..." : "Log in",
                   onPressed: () {
-                    if (_isLoading) return;
+                    if (isLoading) return;
                     _login();
                   },
                 ),
