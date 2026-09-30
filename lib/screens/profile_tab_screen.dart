@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:provider/provider.dart';
 import '../constants/app_colors.dart';
-import 'package:firebase_auth/firebase_auth.dart';
+import '../providers/auth_provider.dart';
+import '../providers/chat_provider.dart';
+import '../providers/user_provider.dart';
 import 'login_screen.dart';
 import 'settings_screen.dart';
 
@@ -21,7 +24,17 @@ class _ProfileTabScreenState extends State<ProfileTabScreen> {
   final String _avatar = "assets/images/ellipse_17_6.png";
 
   Future<void> _logout() async {
-    await FirebaseAuth.instance.signOut();
+    final authProvider = context.read<AppAuthProvider>();
+    final userProvider = context.read<UserProvider>();
+    final chatProvider = context.read<ChatProvider>();
+
+    // 1. Stop listening to old user's data
+    chatProvider.clear();
+    userProvider.clear();
+
+    // 2. Sign out
+    await authProvider.logout();
+
     if (!mounted) return;
     Navigator.pushAndRemoveUntil(
       context,
