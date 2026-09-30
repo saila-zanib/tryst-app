@@ -15,12 +15,13 @@ class AuthService {
     return result.user;
   }
 
-  // Signup
-  Future<User?> signUp(String email, String password) async {
+  // Signup (also saves display name)
+  Future<User?> signUp(String name, String email, String password) async {
     final result = await _auth.createUserWithEmailAndPassword(
       email: email.trim(),
       password: password,
     );
+    await result.user?.updateDisplayName(name.trim());
     return result.user;
   }
 

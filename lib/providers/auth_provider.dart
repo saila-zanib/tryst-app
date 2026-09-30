@@ -34,11 +34,11 @@ class AppAuthProvider extends ChangeNotifier {
   }
 
   // Signup — returns true if success
-  Future<bool> signUp(String email, String password) async {
+  Future<bool> signUp(String name, String email, String password) async {
     _errorMessage = null;
     _setLoading(true);
     try {
-      await _authService.signUp(email, password);
+      await _authService.signUp(name, email, password);
       return true;
     } on FirebaseAuthException catch (e) {
       _errorMessage = _friendlyError(e.code);
