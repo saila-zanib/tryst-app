@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
-import 'package:firebase_auth/firebase_auth.dart';
-import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:provider/provider.dart';
 import '../constants/app_colors.dart';
+import '../providers/user_provider.dart';
 import 'chat_conversation_screen.dart';
 
 class SelectContactScreen extends StatefulWidget {
@@ -14,6 +14,15 @@ class SelectContactScreen extends StatefulWidget {
 }
 
 class _SelectContactScreenState extends State<SelectContactScreen> {
+  @override
+  void initState() {
+    super.initState();
+    // Safe to call again — does nothing if already listening
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) context.read<UserProvider>().listenToUsers();
+    });
+  }
+
   String _initials(String name) {
     final parts = name.trim().split(RegExp(r'\s+'));
     if (parts.isEmpty || parts.first.isEmpty) return "?";
@@ -21,10 +30,98 @@ class _SelectContactScreenState extends State<SelectContactScreen> {
     return (parts.first[0] + parts.last[0]).toUpperCase();
   }
 
+  Widget _buildContactList() {
+    final userProvider = context.watch<UserProvider>();
+    final contacts = userProvider.users;
+
+    if (userProvider.usersLoading) {
+      return const Center(child: CircularProgressIndicator());
+    }
+
+    if (userProvider.errorMessage != null && contacts.isEmpty) {
+      return Center(child: Text(userProvider.errorMessage!));
+    }
+
+    if (contacts.isEmpty) {
+      return Center(
+        child: Text(
+          "No other users yet",
+          style: TextStyle(
+            fontSize: 13.sp,
+            color: AppColors.textGrey,
+          ),
+        ),
+      );
+    }
+
+    return ListView.separated(
+      itemCount: contacts.length,
+      separatorBuilder: (context, index) => SizedBox(height: 20.h),
+      itemBuilder: (context, index) {
+        final user = contacts[index];
+        final name = user.name.isNotEmpty ? user.name : "Unknown";
+
+        return GestureDetector(
+          onTap: () {
+            Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (context) => ChatConversationScreen(
+                  name: name,
+                  otherUserId: user.uid,
+                ),
+              ),
+            );
+          },
+          child: Row(
+            children: [
+              CircleAvatar(
+                radius: 27.5.r,
+                backgroundColor: AppColors.primaryLight,
+                child: Text(
+                  _initials(name),
+                  style: TextStyle(
+                    fontSize: 14.sp,
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.primary,
+                  ),
+                ),
+              ),
+              SizedBox(width: 12.w),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      name,
+                      style: TextStyle(
+                        fontSize: 15.sp,
+                        fontWeight: FontWeight.w600,
+                        color: AppColors.textDark,
+                      ),
+                    ),
+                    SizedBox(height: 2.h),
+                    Text(
+                      user.username.isNotEmpty
+                          ? "@${user.username}"
+                          : "No username",
+                      style: TextStyle(
+                        fontSize: 12.sp,
+                        color: AppColors.textGrey,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
-    final currentUid = FirebaseAuth.instance.currentUser?.uid;
-
     return Scaffold(
       backgroundColor: AppColors.background,
       body: SafeArea(
@@ -106,110 +203,8 @@ class _SelectContactScreenState extends State<SelectContactScreen> {
 
               SizedBox(height: 20.h),
 
-              // Contact list — live from Firestore
-              Expanded(
-                child: StreamBuilder<QuerySnapshot>(
-                  stream: FirebaseFirestore.instance
-                      .collection('users')
-                      .snapshots(),
-                  builder: (context, snapshot) {
-                    if (snapshot.hasError) {
-                      return Center(
-                        child:
-                            Text("Something went wrong: ${snapshot.error}"),
-                      );
-                    }
-                    if (!snapshot.hasData) {
-                      return const Center(child: CircularProgressIndicator());
-                    }
-
-                    final contacts = snapshot.data!.docs
-                        .where((doc) => doc.id != currentUid)
-                        .toList();
-
-                    if (contacts.isEmpty) {
-                      return Center(
-                        child: Text(
-                          "No other users yet",
-                          style: TextStyle(
-                            fontSize: 13.sp,
-                            color: AppColors.textGrey,
-                          ),
-                        ),
-                      );
-                    }
-
-                    return ListView.separated(
-                      itemCount: contacts.length,
-                      separatorBuilder: (context, index) =>
-                          SizedBox(height: 20.h),
-                      itemBuilder: (context, index) {
-                        final data =
-                            contacts[index].data() as Map<String, dynamic>;
-                        final name = (data['name'] as String?) ?? "Unknown";
-                        final username = (data['username'] as String?) ?? "";
-
-                        return GestureDetector(
-                          onTap: () {
-                            Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                builder: (context) => ChatConversationScreen(
-                                  name: name,
-                                  otherUserId: contacts[index].id,
-                                ),
-                              ),
-                            );
-                          },
-                          child: Row(
-                            children: [
-                              CircleAvatar(
-                                radius: 27.5.r,
-                                backgroundColor: AppColors.primaryLight,
-                                child: Text(
-                                  _initials(name),
-                                  style: TextStyle(
-                                    fontSize: 14.sp,
-                                    fontWeight: FontWeight.w600,
-                                    color: AppColors.primary,
-                                  ),
-                                ),
-                              ),
-                              SizedBox(width: 12.w),
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment:
-                                      CrossAxisAlignment.start,
-                                  children: [
-                                    Text(
-                                      name,
-                                      style: TextStyle(
-                                        fontSize: 15.sp,
-                                        fontWeight: FontWeight.w600,
-                                        color: AppColors.textDark,
-                                      ),
-                                    ),
-                                    SizedBox(height: 2.h),
-                                    Text(
-                                      username.isNotEmpty
-                                          ? "@$username"
-                                          : "No username",
-                                      style: TextStyle(
-                                        fontSize: 12.sp,
-                                        color: AppColors.textGrey,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ],
-                          ),
-                        );
-                      },
-                    );
-                  },
-                ),
-              ),
+              // Contact list - from UserProvider
+              Expanded(child: _buildContactList()),
             ],
           ),
         ),
