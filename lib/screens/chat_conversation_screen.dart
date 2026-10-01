@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
-import 'package:firebase_auth/firebase_auth.dart';
-import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:provider/provider.dart';
 import '../constants/app_colors.dart';
+import '../providers/chat_provider.dart';
 import '../widgets/attachment_bottom_sheet.dart';
 import 'group_details_screen.dart';
 
@@ -29,15 +29,18 @@ class _ChatConversationScreenState extends State<ChatConversationScreen> {
   static const Color _messageTextColor = Color(0xFF525255);
   static const Color _timeTextColor = Color(0xFFAFAFAF);
 
-  late final String _chatId;
-  late final String _currentUid;
+  // Saved here so we can safely use it in dispose()
+  late final ChatProvider _chatProvider;
 
   @override
   void initState() {
     super.initState();
-    _currentUid = FirebaseAuth.instance.currentUser!.uid;
-    final ids = [_currentUid, widget.otherUserId]..sort();
-    _chatId = ids.join('_');
+    _chatProvider = context.read<ChatProvider>();
+
+    // Start listening to this chat's messages after the first frame
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _chatProvider.openChat(widget.otherUserId);
+    });
 
     _controller.addListener(() {
       final hasText = _controller.text.trim().isNotEmpty;
@@ -49,6 +52,7 @@ class _ChatConversationScreenState extends State<ChatConversationScreen> {
 
   @override
   void dispose() {
+    _chatProvider.closeChat();
     _controller.dispose();
     super.dispose();
   }
@@ -65,21 +69,7 @@ class _ChatConversationScreenState extends State<ChatConversationScreen> {
     if (text.isEmpty) return;
 
     _controller.clear();
-
-    final chatRef =
-        FirebaseFirestore.instance.collection('chats').doc(_chatId);
-
-    await chatRef.collection('messages').add({
-      'text': text,
-      'senderId': _currentUid,
-      'timestamp': FieldValue.serverTimestamp(),
-    });
-
-    await chatRef.set({
-      'participants': [_currentUid, widget.otherUserId],
-      'lastMessage': text,
-      'lastMessageTime': FieldValue.serverTimestamp(),
-    }, SetOptions(merge: true));
+    await _chatProvider.sendMessage(text);
   }
 
   void _showAttachmentOptions() {
@@ -93,6 +83,81 @@ class _ChatConversationScreenState extends State<ChatConversationScreen> {
       },
       onCameraTap: () {
         // TODO: open camera
+      },
+    );
+  }
+
+  Widget _buildMessageList() {
+    final chatProvider = context.watch<ChatProvider>();
+    final messages = chatProvider.messages;
+
+    if (chatProvider.messagesLoading) {
+      return const Center(child: CircularProgressIndicator());
+    }
+
+    if (messages.isEmpty) {
+      return Center(
+        child: Text(
+          "Say hello 👋",
+          style: TextStyle(
+            fontSize: 13.sp,
+            color: AppColors.textGrey,
+          ),
+        ),
+      );
+    }
+
+    return ListView.builder(
+      reverse: true,
+      padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 12.h),
+      itemCount: messages.length,
+      itemBuilder: (context, index) {
+        final message = messages[index];
+        final isMe = chatProvider.isMine(message);
+        final timeText = message.timestamp != null
+            ? TimeOfDay.fromDateTime(message.timestamp!).format(context)
+            : "Sending...";
+
+        return Align(
+          alignment: isMe ? Alignment.centerRight : Alignment.centerLeft,
+          child: Container(
+            margin: EdgeInsets.only(bottom: 12.h),
+            padding: EdgeInsets.symmetric(
+              horizontal: 14.w,
+              vertical: 10.h,
+            ),
+            constraints: BoxConstraints(maxWidth: 260.w),
+            decoration: BoxDecoration(
+              color: isMe ? AppColors.primary : const Color(0xFFF0F0F3),
+              borderRadius: BorderRadius.circular(21.r),
+            ),
+            child: Column(
+              crossAxisAlignment:
+                  isMe ? CrossAxisAlignment.end : CrossAxisAlignment.start,
+              children: [
+                Text(
+                  message.text,
+                  style: TextStyle(
+                    fontSize: 13.27.sp,
+                    fontWeight: FontWeight.w500,
+                    letterSpacing: -0.13,
+                    color: isMe ? Colors.white : _messageTextColor,
+                  ),
+                ),
+                SizedBox(height: 4.h),
+                Text(
+                  timeText,
+                  style: TextStyle(
+                    fontSize: 8.57.sp,
+                    fontWeight: FontWeight.w500,
+                    letterSpacing: -0.09,
+                    color: isMe ? Colors.white70 : _timeTextColor,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
       },
     );
   }
@@ -189,107 +254,8 @@ class _ChatConversationScreenState extends State<ChatConversationScreen> {
 
             const Divider(height: 1),
 
-            // Messages — live from Firestore
-            Expanded(
-              child: StreamBuilder<QuerySnapshot>(
-                stream: FirebaseFirestore.instance
-                    .collection('chats')
-                    .doc(_chatId)
-                    .collection('messages')
-                    .orderBy('timestamp', descending: true)
-                    .snapshots(),
-                builder: (context, snapshot) {
-                  if (snapshot.hasError) {
-                    return Center(
-                      child: Text("Something went wrong: ${snapshot.error}"),
-                    );
-                  }
-                  if (!snapshot.hasData) {
-                    return const Center(child: CircularProgressIndicator());
-                  }
-
-                  final docs = snapshot.data!.docs;
-
-                  if (docs.isEmpty) {
-                    return Center(
-                      child: Text(
-                        "Say hello 👋",
-                        style: TextStyle(
-                          fontSize: 13.sp,
-                          color: AppColors.textGrey,
-                        ),
-                      ),
-                    );
-                  }
-
-                  return ListView.builder(
-                    reverse: true,
-                    padding:
-                        EdgeInsets.symmetric(horizontal: 16.w, vertical: 12.h),
-                    itemCount: docs.length,
-                    itemBuilder: (context, index) {
-                      final data =
-                          docs[index].data() as Map<String, dynamic>;
-                      final isMe = data['senderId'] == _currentUid;
-                      final text = data['text'] as String? ?? "";
-                      final timestamp = data['timestamp'] as Timestamp?;
-                      final timeText = timestamp != null
-                          ? TimeOfDay.fromDateTime(timestamp.toDate())
-                              .format(context)
-                          : "Sending...";
-
-                      return Align(
-                        alignment: isMe
-                            ? Alignment.centerRight
-                            : Alignment.centerLeft,
-                        child: Container(
-                          margin: EdgeInsets.only(bottom: 12.h),
-                          padding: EdgeInsets.symmetric(
-                            horizontal: 14.w,
-                            vertical: 10.h,
-                          ),
-                          constraints: BoxConstraints(maxWidth: 260.w),
-                          decoration: BoxDecoration(
-                            color: isMe
-                                ? AppColors.primary
-                                : const Color(0xFFF0F0F3),
-                            borderRadius: BorderRadius.circular(21.r),
-                          ),
-                          child: Column(
-                            crossAxisAlignment: isMe
-                                ? CrossAxisAlignment.end
-                                : CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                text,
-                                style: TextStyle(
-                                  fontSize: 13.27.sp,
-                                  fontWeight: FontWeight.w500,
-                                  letterSpacing: -0.13,
-                                  color:
-                                      isMe ? Colors.white : _messageTextColor,
-                                ),
-                              ),
-                              SizedBox(height: 4.h),
-                              Text(
-                                timeText,
-                                style: TextStyle(
-                                  fontSize: 8.57.sp,
-                                  fontWeight: FontWeight.w500,
-                                  letterSpacing: -0.09,
-                                  color:
-                                      isMe ? Colors.white70 : _timeTextColor,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      );
-                    },
-                  );
-                },
-              ),
-            ),
+            // Messages - from ChatProvider
+            Expanded(child: _buildMessageList()),
 
             // Footer with input bar
             Container(
