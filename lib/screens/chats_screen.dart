@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
-import 'package:firebase_auth/firebase_auth.dart';
-import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:provider/provider.dart';
 import '../constants/app_colors.dart';
+import '../providers/chat_provider.dart';
+import '../providers/user_provider.dart';
 import 'chat_conversation_screen.dart';
 import '../widgets/chat_options_bottom_sheet.dart';
 
@@ -17,6 +18,17 @@ class ChatsScreen extends StatefulWidget {
 class _ChatsScreenState extends State<ChatsScreen> {
   static const Color _timeColor = Color(0xFF9FA1AF);
 
+  @override
+  void initState() {
+    super.initState();
+    // Start loading chats and users after the first frame
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      context.read<ChatProvider>().listenToChats();
+      context.read<UserProvider>().listenToUsers();
+    });
+  }
+
   String _initials(String name) {
     final parts = name.trim().split(RegExp(r'\s+'));
     if (parts.isEmpty || parts.first.isEmpty) return "?";
@@ -24,15 +36,129 @@ class _ChatsScreenState extends State<ChatsScreen> {
     return (parts.first[0] + parts.last[0]).toUpperCase();
   }
 
-  String _formatTime(Timestamp? timestamp, BuildContext context) {
-    if (timestamp == null) return "";
-    return TimeOfDay.fromDateTime(timestamp.toDate()).format(context);
+  String _formatTime(DateTime? time, BuildContext context) {
+    if (time == null) return "";
+    return TimeOfDay.fromDateTime(time).format(context);
+  }
+
+  Widget _buildChatList() {
+    final chatProvider = context.watch<ChatProvider>();
+    final userProvider = context.watch<UserProvider>();
+    final chats = chatProvider.chats;
+    final currentUid = chatProvider.currentUid;
+
+    if (chatProvider.chatsLoading) {
+      return const Center(child: CircularProgressIndicator());
+    }
+
+    if (chatProvider.errorMessage != null && chats.isEmpty) {
+      return Center(child: Text(chatProvider.errorMessage!));
+    }
+
+    if (chats.isEmpty) {
+      return Center(
+        child: Text(
+          "No chats yet. Go to Discover to start one.",
+          textAlign: TextAlign.center,
+          style: TextStyle(
+            fontSize: 13.sp,
+            color: AppColors.textGrey,
+          ),
+        ),
+      );
+    }
+
+    return ListView.separated(
+      padding: EdgeInsets.only(top: 8.h),
+      itemCount: chats.length,
+      separatorBuilder: (context, index) => SizedBox(height: 20.h),
+      itemBuilder: (context, index) {
+        final chat = chats[index];
+        final otherUserId = chat.otherUserId(currentUid);
+        final otherUser = userProvider.getUserById(otherUserId);
+        final name = (otherUser != null && otherUser.name.isNotEmpty)
+            ? otherUser.name
+            : "Unknown";
+
+        return GestureDetector(
+          onTap: () {
+            Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (context) => ChatConversationScreen(
+                  name: name,
+                  otherUserId: otherUserId,
+                ),
+              ),
+            );
+          },
+          behavior: HitTestBehavior.opaque,
+          child: SizedBox(
+            height: 59.h,
+            child: Row(
+              children: [
+                CircleAvatar(
+                  radius: 29.5.r,
+                  backgroundColor: AppColors.primaryLight,
+                  child: Text(
+                    _initials(name),
+                    style: TextStyle(
+                      fontSize: 14.sp,
+                      fontWeight: FontWeight.w600,
+                      color: AppColors.primary,
+                    ),
+                  ),
+                ),
+                SizedBox(width: 12.w),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Text(
+                        name,
+                        style: TextStyle(
+                          fontSize: 13.04.sp,
+                          fontWeight: FontWeight.w600,
+                          letterSpacing: -0.13,
+                          color: AppColors.textDark,
+                        ),
+                      ),
+                      SizedBox(height: 4.h),
+                      Text(
+                        chat.lastMessage,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 10.93.sp,
+                          fontWeight: FontWeight.w600,
+                          letterSpacing: -0.11,
+                          color: const Color(0xFF9FA1AF),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                SizedBox(width: 8.w),
+                Text(
+                  _formatTime(chat.lastMessageTime, context),
+                  style: TextStyle(
+                    fontSize: 10.93.sp,
+                    fontWeight: FontWeight.w500,
+                    letterSpacing: -0.11,
+                    color: _timeColor,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
   }
 
   @override
   Widget build(BuildContext context) {
-    final currentUid = FirebaseAuth.instance.currentUser!.uid;
-
     return Scaffold(
       backgroundColor: AppColors.background,
       body: SafeArea(
@@ -121,158 +247,8 @@ class _ChatsScreenState extends State<ChatsScreen> {
 
               SizedBox(height: 12.h),
 
-              // Chat list — live from Firestore
-              Expanded(
-                child: StreamBuilder<QuerySnapshot>(
-                  stream: FirebaseFirestore.instance
-                      .collection('chats')
-                      .where('participants', arrayContains: currentUid)
-                      .orderBy('lastMessageTime', descending: true)
-                      .snapshots(),
-                  builder: (context, snapshot) {
-                    if (snapshot.hasError) {
-                      return Center(
-                        child:
-                            Text("Something went wrong: ${snapshot.error}"),
-                      );
-                    }
-                    if (!snapshot.hasData) {
-                      return const Center(child: CircularProgressIndicator());
-                    }
-
-                    final chatDocs = snapshot.data!.docs;
-
-                    if (chatDocs.isEmpty) {
-                      return Center(
-                        child: Text(
-                          "No chats yet. Go to Discover to start one.",
-                          textAlign: TextAlign.center,
-                          style: TextStyle(
-                            fontSize: 13.sp,
-                            color: AppColors.textGrey,
-                          ),
-                        ),
-                      );
-                    }
-
-                    return ListView.separated(
-                      padding: EdgeInsets.only(top: 8.h),
-                      itemCount: chatDocs.length,
-                      separatorBuilder: (context, index) =>
-                          SizedBox(height: 20.h),
-                      itemBuilder: (context, index) {
-                        final chatDoc = chatDocs[index];
-                        final chatData =
-                            chatDoc.data() as Map<String, dynamic>;
-                        final participants = List<String>.from(
-                            chatData['participants'] as List);
-                        final otherUserId =
-                            participants.firstWhere((id) => id != currentUid);
-                        final lastMessage =
-                            (chatData['lastMessage'] as String?) ?? "";
-                        final lastMessageTime =
-                            chatData['lastMessageTime'] as Timestamp?;
-
-                        return FutureBuilder<DocumentSnapshot>(
-                          future: FirebaseFirestore.instance
-                              .collection('users')
-                              .doc(otherUserId)
-                              .get(),
-                          builder: (context, userSnapshot) {
-                            String name = "Unknown";
-                            if (userSnapshot.hasData &&
-                                userSnapshot.data!.exists) {
-                              final userData = userSnapshot.data!.data()
-                                  as Map<String, dynamic>;
-                              name = (userData['name'] as String?) ??
-                                  "Unknown";
-                            }
-
-                            return GestureDetector(
-                              onTap: () {
-                                Navigator.push(
-                                  context,
-                                  MaterialPageRoute(
-                                    builder: (context) =>
-                                        ChatConversationScreen(
-                                      name: name,
-                                      otherUserId: otherUserId,
-                                    ),
-                                  ),
-                                );
-                              },
-                              behavior: HitTestBehavior.opaque,
-                              child: SizedBox(
-                                height: 59.h,
-                                child: Row(
-                                  children: [
-                                    CircleAvatar(
-                                      radius: 29.5.r,
-                                      backgroundColor:
-                                          AppColors.primaryLight,
-                                      child: Text(
-                                        _initials(name),
-                                        style: TextStyle(
-                                          fontSize: 14.sp,
-                                          fontWeight: FontWeight.w600,
-                                          color: AppColors.primary,
-                                        ),
-                                      ),
-                                    ),
-                                    SizedBox(width: 12.w),
-                                    Expanded(
-                                      child: Column(
-                                        crossAxisAlignment:
-                                            CrossAxisAlignment.start,
-                                        mainAxisAlignment:
-                                            MainAxisAlignment.center,
-                                        children: [
-                                          Text(
-                                            name,
-                                            style: TextStyle(
-                                              fontSize: 13.04.sp,
-                                              fontWeight: FontWeight.w600,
-                                              letterSpacing: -0.13,
-                                              color: AppColors.textDark,
-                                            ),
-                                          ),
-                                          SizedBox(height: 4.h),
-                                          Text(
-                                            lastMessage,
-                                            maxLines: 1,
-                                            overflow: TextOverflow.ellipsis,
-                                            style: TextStyle(
-                                              fontSize: 10.93.sp,
-                                              fontWeight: FontWeight.w600,
-                                              letterSpacing: -0.11,
-                                              color:
-                                                  const Color(0xFF9FA1AF),
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                                    SizedBox(width: 8.w),
-                                    Text(
-                                      _formatTime(lastMessageTime, context),
-                                      style: TextStyle(
-                                        fontSize: 10.93.sp,
-                                        fontWeight: FontWeight.w500,
-                                        letterSpacing: -0.11,
-                                        color: _timeColor,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            );
-                          },
-                        );
-                      },
-                    );
-                  },
-                ),
-              ),
+              // Chat list - from ChatProvider
+              Expanded(child: _buildChatList()),
             ],
           ),
         ),
