@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
-import 'package:firebase_auth/firebase_auth.dart';
-import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:provider/provider.dart';
 import '../constants/app_colors.dart';
+import '../providers/user_provider.dart';
 import '../widgets/filters_bottom_sheet.dart';
 import 'chat_conversation_screen.dart';
 
@@ -19,6 +19,15 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
 
   static const Color _subTextColor = Color(0xFF9FA1AF);
 
+  @override
+  void initState() {
+    super.initState();
+    // Start loading users after the first frame
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) context.read<UserProvider>().listenToUsers();
+    });
+  }
+
   String _initials(String name) {
     final parts = name.trim().split(RegExp(r'\s+'));
     if (parts.isEmpty || parts.first.isEmpty) return "?";
@@ -26,10 +35,136 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
     return (parts.first[0] + parts.last[0]).toUpperCase();
   }
 
+  Widget _buildPeopleList() {
+    final userProvider = context.watch<UserProvider>();
+    final people = userProvider.users;
+
+    if (userProvider.usersLoading) {
+      return const Center(child: CircularProgressIndicator());
+    }
+
+    if (userProvider.errorMessage != null && people.isEmpty) {
+      return Center(child: Text(userProvider.errorMessage!));
+    }
+
+    if (people.isEmpty) {
+      return Center(
+        child: Text(
+          "No other users yet",
+          style: TextStyle(
+            fontSize: 13.sp,
+            color: AppColors.textGrey,
+          ),
+        ),
+      );
+    }
+
+    return ListView.separated(
+      itemCount: people.length,
+      separatorBuilder: (context, index) => SizedBox(height: 20.h),
+      itemBuilder: (context, index) {
+        final user = people[index];
+        final name = user.name.isNotEmpty ? user.name : "Unknown";
+
+        return SizedBox(
+          height: 59.h,
+          child: Row(
+            children: [
+              CircleAvatar(
+                radius: 29.5.r,
+                backgroundColor: AppColors.primaryLight,
+                child: Text(
+                  _initials(name),
+                  style: TextStyle(
+                    fontSize: 14.sp,
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.primary,
+                  ),
+                ),
+              ),
+              SizedBox(width: 12.w),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Text(
+                      name,
+                      style: TextStyle(
+                        fontSize: 13.04.sp,
+                        fontWeight: FontWeight.w600,
+                        letterSpacing: -0.13,
+                        color: AppColors.textDark,
+                      ),
+                    ),
+                    SizedBox(height: 4.h),
+                    Text(
+                      user.username.isNotEmpty
+                          ? "@${user.username}"
+                          : "No username",
+                      style: TextStyle(
+                        fontSize: 10.71.sp,
+                        fontWeight: FontWeight.w600,
+                        letterSpacing: -0.11,
+                        color: _subTextColor,
+                      ),
+                    ),
+                    SizedBox(height: 2.h),
+                    Text(
+                      user.bio.isNotEmpty ? user.bio : "No bio yet",
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 9.98.sp,
+                        fontWeight: FontWeight.w600,
+                        letterSpacing: -0.10,
+                        color: _subTextColor,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              SizedBox(width: 8.w),
+              OutlinedButton(
+                onPressed: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => ChatConversationScreen(
+                        name: name,
+                        otherUserId: user.uid,
+                      ),
+                    ),
+                  );
+                },
+                style: OutlinedButton.styleFrom(
+                  side: BorderSide(color: AppColors.primary),
+                  padding: EdgeInsets.symmetric(
+                    horizontal: 14.w,
+                    vertical: 6.h,
+                  ),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(20.r),
+                  ),
+                ),
+                child: Text(
+                  "Connect",
+                  style: TextStyle(
+                    fontSize: 12.sp,
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.primary,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
-    final currentUid = FirebaseAuth.instance.currentUser?.uid;
-
     return Scaffold(
       backgroundColor: AppColors.background,
       body: SafeArea(
@@ -158,150 +293,8 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
 
               SizedBox(height: 4.h),
 
-              // People list — live from Firestore
-              Expanded(
-                child: StreamBuilder<QuerySnapshot>(
-                  stream: FirebaseFirestore.instance
-                      .collection('users')
-                      .snapshots(),
-                  builder: (context, snapshot) {
-                    if (snapshot.hasError) {
-                      return Center(
-                        child: Text("Something went wrong: ${snapshot.error}"),
-                      );
-                    }
-                    if (!snapshot.hasData) {
-                      return const Center(child: CircularProgressIndicator());
-                    }
-
-                    final people = snapshot.data!.docs
-                        .where((doc) => doc.id != currentUid)
-                        .toList();
-
-                    if (people.isEmpty) {
-                      return Center(
-                        child: Text(
-                          "No other users yet",
-                          style: TextStyle(
-                            fontSize: 13.sp,
-                            color: AppColors.textGrey,
-                          ),
-                        ),
-                      );
-                    }
-
-                    return ListView.separated(
-                      itemCount: people.length,
-                      separatorBuilder: (context, index) =>
-                          SizedBox(height: 20.h),
-                      itemBuilder: (context, index) {
-                        final data =
-                            people[index].data() as Map<String, dynamic>;
-                        final name = (data['name'] as String?) ?? "Unknown";
-                        final username = (data['username'] as String?) ?? "";
-                        final bio = (data['bio'] as String?) ?? "";
-
-                        return SizedBox(
-                          height: 59.h,
-                          child: Row(
-                            children: [
-                              CircleAvatar(
-                                radius: 29.5.r,
-                                backgroundColor: AppColors.primaryLight,
-                                child: Text(
-                                  _initials(name),
-                                  style: TextStyle(
-                                    fontSize: 14.sp,
-                                    fontWeight: FontWeight.w600,
-                                    color: AppColors.primary,
-                                  ),
-                                ),
-                              ),
-                              SizedBox(width: 12.w),
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment:
-                                      CrossAxisAlignment.start,
-                                  mainAxisAlignment:
-                                      MainAxisAlignment.center,
-                                  children: [
-                                    Text(
-                                      name,
-                                      style: TextStyle(
-                                        fontSize: 13.04.sp,
-                                        fontWeight: FontWeight.w600,
-                                        letterSpacing: -0.13,
-                                        color: AppColors.textDark,
-                                      ),
-                                    ),
-                                    SizedBox(height: 4.h),
-                                    Text(
-                                      username.isNotEmpty
-                                          ? "@$username"
-                                          : "No username",
-                                      style: TextStyle(
-                                        fontSize: 10.71.sp,
-                                        fontWeight: FontWeight.w600,
-                                        letterSpacing: -0.11,
-                                        color: _subTextColor,
-                                      ),
-                                    ),
-                                    SizedBox(height: 2.h),
-                                    Text(
-                                      bio.isNotEmpty ? bio : "No bio yet",
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: TextStyle(
-                                        fontSize: 9.98.sp,
-                                        fontWeight: FontWeight.w600,
-                                        letterSpacing: -0.10,
-                                        color: _subTextColor,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                              SizedBox(width: 8.w),
-                              OutlinedButton(
-                                onPressed: () {
-                                  Navigator.push(
-                                    context,
-                                    MaterialPageRoute(
-                                      builder: (context) =>
-                                          ChatConversationScreen(
-                                        name: name,
-                                        otherUserId: people[index].id,
-                                      ),
-                                    ),
-                                  );
-                                },
-                                style: OutlinedButton.styleFrom(
-                                  side: BorderSide(color: AppColors.primary),
-                                  padding: EdgeInsets.symmetric(
-                                    horizontal: 14.w,
-                                    vertical: 6.h,
-                                  ),
-                                  shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(20.r),
-                                  ),
-                                ),
-                                child: Text(
-                                  "Connect",
-                                  style: TextStyle(
-                                    fontSize: 12.sp,
-                                    fontWeight: FontWeight.w600,
-                                    color: AppColors.primary,
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                        );
-                      },
-                    );
-                  },
-                ),
-              ),
+              // People list - from UserProvider
+              Expanded(child: _buildPeopleList()),
             ],
           ),
         ),
