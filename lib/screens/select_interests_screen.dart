@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
-import 'package:firebase_auth/firebase_auth.dart';
-import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:provider/provider.dart';
 import '../constants/app_colors.dart';
+import '../providers/user_provider.dart';
 import '../widgets/primary_button.dart';
 import 'notification_permission_screen.dart';
 
@@ -16,7 +16,6 @@ class SelectInterestsScreen extends StatefulWidget {
 
 class _SelectInterestsScreenState extends State<SelectInterestsScreen> {
   static const Color _unselectedColor = Color(0xFF2B2A2F);
-  bool _isLoading = false;
 
   final List<Map<String, dynamic>> _interests = [
     {
@@ -107,35 +106,27 @@ class _SelectInterestsScreenState extends State<SelectInterestsScreen> {
         .map((interest) => interest['label'] as String)
         .toList();
 
-    final user = FirebaseAuth.instance.currentUser;
-    if (user == null) {
-      _showMessage("No logged in user found");
-      return;
-    }
+    final userProvider = context.read<UserProvider>();
+    final success = await userProvider.saveInterests(selected);
 
-    setState(() => _isLoading = true);
+    if (!mounted) return;
 
-    try {
-      await FirebaseFirestore.instance.collection('users').doc(user.uid).set({
-        'interests': selected,
-      }, SetOptions(merge: true));
-
-      if (!mounted) return;
+    if (success) {
       Navigator.push(
         context,
         MaterialPageRoute(
           builder: (context) => const NotificationPermissionScreen(),
         ),
       );
-    } catch (e) {
-      if (mounted) _showMessage("Failed to save interests: $e");
-    } finally {
-      if (mounted) setState(() => _isLoading = false);
+    } else {
+      _showMessage(userProvider.errorMessage ?? "Failed to save interests");
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    final isSaving = context.watch<UserProvider>().isSaving;
+
     return Scaffold(
       backgroundColor: AppColors.background,
       body: SafeArea(
@@ -269,9 +260,9 @@ class _SelectInterestsScreenState extends State<SelectInterestsScreen> {
               SizedBox(height: 16.h),
 
               PrimaryButton(
-                label: _isLoading ? "Saving..." : "Continue",
+                label: isSaving ? "Saving..." : "Continue",
                 onPressed: () {
-                  if (_isLoading) return;
+                  if (isSaving) return;
                   _saveInterests();
                 },
               ),
