@@ -1,0 +1,56 @@
+class AppStrings {
+  AppStrings._(); // no object needed, only constants
+
+  // ---------- Common ----------
+  static const String email = "Email";
+  static const String emailAddress = "Email Address";
+  static const String password = "Password";
+  static const String confirmPassword = "Confirm Password";
+  static const String fullName = "Full Name";
+  static const String orContinueWith = "Or continue with";
+  static const String apple = "Apple";
+  static const String google = "Google";
+  static const String somethingWentWrong = "Something went wrong. Please try again.";
+
+  // ---------- Validation ----------
+  static const String fillAllFields = "Please fill in all fields";
+  static const String enterEmailAndPassword = "Please enter your email and password";
+  static const String nameRequired = "Full name is required";
+  static const String emailRequired = "Email is required";
+  static const String invalidEmail = "Please enter a valid email";
+  static const String passwordRequired = "Password is required";
+  static const String passwordTooShort = "Password must be at least 6 characters";
+  static const String confirmPasswordRequired = "Please confirm your password";
+  static const String passwordsDoNotMatch = "Passwords do not match";
+  static const String agreeToTerms = "Please agree to the terms to continue";
+
+  // ---------- Login ----------
+  static const String welcomeBack = "Welcome back";
+  static const String loginToContinue = "Login to continue";
+  static const String forgotPassword = "Forget Password?";
+  static const String logIn = "Log in";
+  static const String loggingIn = "Logging in...";
+  static const String dontHaveAccount = "Don't have an account? ";
+  static const String signUp = "Sign up";
+  static const String loginFailed = "Login failed";
+
+  // ---------- Create Account ----------
+  static const String createAccount = "Create Account";
+  static const String createAccountSubtitle = "Create your account to get started";
+  static const String creatingAccount = "Creating account...";
+  static const String alreadyHaveAccount = "Already have an account? ";
+  static const String iAgreeTo = "I agree to the ";
+  static const String termsOfService = "Terms of Service";
+  static const String and = " and ";
+  static const String privacyPolicy = "Privacy Policy";
+  static const String signUpFailed = "Sign up failed";
+
+  // ---------- Forgot Password ----------
+  static const String forgotPasswordTitle = "Forgot Password";
+  static const String forgotPasswordSubtitle = "Enter your email to reset your password";
+  static const String sendResetLink = "Send Reset Link";
+  static const String sending = "Sending...";
+  static const String backToLogin = "Back to login";
+  static const String resetLinkSent = "Password reset link sent. Please check your email.";
+  static const String resetEmailFailed = "Failed to send reset email";
+}

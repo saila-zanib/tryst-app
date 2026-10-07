@@ -3,7 +3,10 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:provider/provider.dart';
 import '../constants/app_colors.dart';
+import '../constants/app_strings.dart';
+import '../core/utils/validation/signup_validation.dart';
 import '../providers/auth_provider.dart';
+import '../widgets/app_snackbar.dart';
 import '../widgets/primary_button.dart';
 import '../widgets/app_text_field.dart';
 import '../widgets/social_button.dart';
@@ -34,28 +37,22 @@ class _CreateAccountScreenState extends State<CreateAccountScreen> {
     super.dispose();
   }
 
-  void _showMessage(String message) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(message)),
-    );
-  }
-
   Future<void> _signUp() async {
     final name = _nameController.text.trim();
     final email = _emailController.text.trim();
     final password = _passwordController.text;
     final confirm = _confirmPasswordController.text;
 
-    if (name.isEmpty || email.isEmpty || password.isEmpty) {
-      _showMessage("Please fill in all fields");
-      return;
-    }
-    if (password != confirm) {
-      _showMessage("Passwords do not match");
-      return;
-    }
-    if (!_agreedToTerms) {
-      _showMessage("Please agree to the terms to continue");
+    // Validation from core
+    final error = SignupValidation.validateSignup(
+      name: name,
+      email: email,
+      password: password,
+      confirmPassword: confirm,
+      agreedToTerms: _agreedToTerms,
+    );
+    if (error != null) {
+      AppSnackBar.showError(context, error);
       return;
     }
 
@@ -72,7 +69,10 @@ class _CreateAccountScreenState extends State<CreateAccountScreen> {
         ),
       );
     } else {
-      _showMessage(authProvider.errorMessage ?? "Sign up failed");
+      AppSnackBar.showError(
+        context,
+        authProvider.errorMessage ?? AppStrings.signUpFailed,
+      );
     }
   }
 
@@ -113,7 +113,7 @@ class _CreateAccountScreenState extends State<CreateAccountScreen> {
                       ),
                       SizedBox(height: 12.h),
                       Text(
-                        "Create Account",
+                        AppStrings.createAccount,
                         style: TextStyle(
                           fontSize: 20.67.sp,
                           fontWeight: FontWeight.w600,
@@ -122,7 +122,7 @@ class _CreateAccountScreenState extends State<CreateAccountScreen> {
                       ),
                       SizedBox(height: 4.h),
                       Text(
-                        "Create your account to get started",
+                        AppStrings.createAccountSubtitle,
                         style: TextStyle(
                           fontSize: 14.sp,
                           fontWeight: FontWeight.w500,
@@ -137,7 +137,7 @@ class _CreateAccountScreenState extends State<CreateAccountScreen> {
 
                 AppTextField(
                   controller: _nameController,
-                  hintText: "Full Name",
+                  hintText: AppStrings.fullName,
                   prefixIconPath: 'assets/icons/person_icon.svg',
                   isSvg: true,
                 ),
@@ -146,7 +146,7 @@ class _CreateAccountScreenState extends State<CreateAccountScreen> {
 
                 AppTextField(
                   controller: _emailController,
-                  hintText: "Email Address",
+                  hintText: AppStrings.emailAddress,
                   prefixIconPath: 'assets/icons/email_icon.svg',
                   isSvg: true,
                 ),
@@ -155,7 +155,7 @@ class _CreateAccountScreenState extends State<CreateAccountScreen> {
 
                 AppTextField(
                   controller: _passwordController,
-                  hintText: "Password",
+                  hintText: AppStrings.password,
                   prefixIconPath: 'assets/icons/lock_icon.svg',
                   isSvg: true,
                   obscureText: _obscurePassword,
@@ -179,7 +179,7 @@ class _CreateAccountScreenState extends State<CreateAccountScreen> {
 
                 AppTextField(
                   controller: _confirmPasswordController,
-                  hintText: "Confirm Password",
+                  hintText: AppStrings.confirmPassword,
                   prefixIconPath: 'assets/icons/lock_icon.svg',
                   isSvg: true,
                   obscureText: _obscureConfirmPassword,
@@ -213,8 +213,8 @@ class _CreateAccountScreenState extends State<CreateAccountScreen> {
                           value: _agreedToTerms,
                           activeColor: AppColors.primary,
                           checkColor: Colors.white,
-                          side: BorderSide(
-                            color: const Color(0xFFE2E1E9),
+                          side: const BorderSide(
+                            color: Color(0xFFE2E1E9),
                             width: 1.5,
                           ),
                           shape: RoundedRectangleBorder(
@@ -243,14 +243,14 @@ class _CreateAccountScreenState extends State<CreateAccountScreen> {
                             color: Colors.black,
                           ),
                           children: [
-                            const TextSpan(text: "I agree to the "),
+                            const TextSpan(text: AppStrings.iAgreeTo),
                             TextSpan(
-                              text: "Terms of Service",
+                              text: AppStrings.termsOfService,
                               style: TextStyle(color: AppColors.primary),
                             ),
-                            const TextSpan(text: " and "),
+                            const TextSpan(text: AppStrings.and),
                             TextSpan(
-                              text: "Privacy Policy",
+                              text: AppStrings.privacyPolicy,
                               style: TextStyle(color: AppColors.primary),
                             ),
                           ],
@@ -263,7 +263,9 @@ class _CreateAccountScreenState extends State<CreateAccountScreen> {
                 SizedBox(height: 18.h),
 
                 PrimaryButton(
-                  label: isLoading ? "Creating account..." : "Create Account",
+                  label: isLoading
+                      ? AppStrings.creatingAccount
+                      : AppStrings.createAccount,
                   onPressed: () {
                     if (isLoading) return;
                     _signUp();
@@ -274,7 +276,7 @@ class _CreateAccountScreenState extends State<CreateAccountScreen> {
 
                 Center(
                   child: Text(
-                    "Or continue with",
+                    AppStrings.orContinueWith,
                     style: TextStyle(
                       color: AppColors.textGrey,
                       fontSize: 13.sp,
@@ -289,7 +291,7 @@ class _CreateAccountScreenState extends State<CreateAccountScreen> {
                     Expanded(
                       child: SocialButton(
                         iconPath: 'assets/icons/apple_icon.svg',
-                        label: "Apple",
+                        label: AppStrings.apple,
                         onPressed: () {},
                       ),
                     ),
@@ -297,7 +299,7 @@ class _CreateAccountScreenState extends State<CreateAccountScreen> {
                     Expanded(
                       child: SocialButton(
                         iconPath: 'assets/icons/google_icon.svg',
-                        label: "Google",
+                        label: AppStrings.google,
                         onPressed: () {},
                       ),
                     ),
@@ -310,7 +312,7 @@ class _CreateAccountScreenState extends State<CreateAccountScreen> {
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     Text(
-                      "Already have an account? ",
+                      AppStrings.alreadyHaveAccount,
                       style: TextStyle(
                         color: AppColors.textGrey,
                         fontSize: 13.sp,
@@ -319,7 +321,7 @@ class _CreateAccountScreenState extends State<CreateAccountScreen> {
                     GestureDetector(
                       onTap: () => Navigator.pop(context),
                       child: Text(
-                        "Log in",
+                        AppStrings.logIn,
                         style: TextStyle(
                           color: AppColors.primary,
                           fontWeight: FontWeight.w600,

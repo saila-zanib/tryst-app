@@ -3,7 +3,10 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:provider/provider.dart';
 import '../constants/app_colors.dart';
+import '../constants/app_strings.dart';
+import '../core/utils/validation/login_validation.dart';
 import '../providers/auth_provider.dart';
+import '../widgets/app_snackbar.dart';
 import '../widgets/primary_button.dart';
 import '../widgets/app_text_field.dart';
 import '../widgets/social_button.dart';
@@ -30,18 +33,17 @@ class _LoginScreenState extends State<LoginScreen> {
     super.dispose();
   }
 
-  void _showMessage(String message) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(message)),
-    );
-  }
-
   Future<void> _login() async {
     final email = _emailController.text.trim();
     final password = _passwordController.text;
 
-    if (email.isEmpty || password.isEmpty) {
-      _showMessage("Please enter your email and password");
+    // Validation from core
+    final error = LoginValidation.validateLogin(
+      email: email,
+      password: password,
+    );
+    if (error != null) {
+      AppSnackBar.showError(context, error);
       return;
     }
 
@@ -57,7 +59,10 @@ class _LoginScreenState extends State<LoginScreen> {
         (route) => false,
       );
     } else {
-      _showMessage(authProvider.errorMessage ?? "Login failed");
+      AppSnackBar.showError(
+        context,
+        authProvider.errorMessage ?? AppStrings.loginFailed,
+      );
     }
   }
 
@@ -96,7 +101,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       ),
                       SizedBox(height: 12.h),
                       Text(
-                        "Welcome back",
+                        AppStrings.welcomeBack,
                         style: TextStyle(
                           fontSize: 20.67.sp,
                           fontWeight: FontWeight.w600,
@@ -106,7 +111,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       ),
                       SizedBox(height: 4.h),
                       Text(
-                        "Login to continue",
+                        AppStrings.loginToContinue,
                         style: TextStyle(
                           fontSize: 16.04.sp,
                           fontWeight: FontWeight.w500,
@@ -122,7 +127,7 @@ class _LoginScreenState extends State<LoginScreen> {
 
                 AppTextField(
                   controller: _emailController,
-                  hintText: "Email",
+                  hintText: AppStrings.email,
                   prefixIconPath: 'assets/icons/email_icon.svg',
                   isSvg: true,
                 ),
@@ -131,7 +136,7 @@ class _LoginScreenState extends State<LoginScreen> {
 
                 AppTextField(
                   controller: _passwordController,
-                  hintText: "Password",
+                  hintText: AppStrings.password,
                   prefixIconPath: 'assets/icons/lock_icon.svg',
                   isSvg: true,
                   obscureText: _obscurePassword,
@@ -166,7 +171,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     },
                     style: TextButton.styleFrom(padding: EdgeInsets.zero),
                     child: Text(
-                      "Forget Password?",
+                      AppStrings.forgotPassword,
                       style: TextStyle(
                         color: AppColors.primary,
                         fontSize: 13.sp,
@@ -179,7 +184,7 @@ class _LoginScreenState extends State<LoginScreen> {
                 SizedBox(height: 16.h),
 
                 PrimaryButton(
-                  label: isLoading ? "Logging in..." : "Log in",
+                  label: isLoading ? AppStrings.loggingIn : AppStrings.logIn,
                   onPressed: () {
                     if (isLoading) return;
                     _login();
@@ -190,7 +195,7 @@ class _LoginScreenState extends State<LoginScreen> {
 
                 Center(
                   child: Text(
-                    "Or continue with",
+                    AppStrings.orContinueWith,
                     style: TextStyle(
                       color: AppColors.textGrey,
                       fontSize: 13.sp,
@@ -205,7 +210,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     Expanded(
                       child: SocialButton(
                         iconPath: 'assets/icons/apple_icon.svg',
-                        label: "Apple",
+                        label: AppStrings.apple,
                         onPressed: () {},
                       ),
                     ),
@@ -213,7 +218,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     Expanded(
                       child: SocialButton(
                         iconPath: 'assets/icons/google_icon.svg',
-                        label: "Google",
+                        label: AppStrings.google,
                         onPressed: () {},
                       ),
                     ),
@@ -226,7 +231,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     Text(
-                      "Already have an account? ",
+                      AppStrings.dontHaveAccount,
                       style: TextStyle(
                         color: AppColors.textGrey,
                         fontSize: 13.sp,
@@ -242,7 +247,7 @@ class _LoginScreenState extends State<LoginScreen> {
                         );
                       },
                       child: Text(
-                        "Sign in",
+                        AppStrings.signUp,
                         style: TextStyle(
                           color: AppColors.primary,
                           fontWeight: FontWeight.w600,
