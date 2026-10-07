@@ -86,4 +86,13 @@ class AppStrings {
   static const String sports = "Sports";
   static const String books = "Books";
   static const String health = "Health";
+
+  // ---------- Calls ----------
+  static const String calls = "Calls";
+  static const String all = "All";
+  static const String voice = "Voice";
+  static const String video = "Video";
+  static const String recent = "Recent";
+  static const String noCallsYet = "No calls yet";
+  static const String callingNotAvailable = "Calling isn't available yet";
 }

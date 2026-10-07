@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import '../constants/app_colors.dart';
+import '../constants/app_strings.dart';
+import '../widgets/app_snackbar.dart';
 
 class CallsScreen extends StatefulWidget {
   const CallsScreen({super.key});
@@ -13,6 +15,7 @@ class CallsScreen extends StatefulWidget {
 class _CallsScreenState extends State<CallsScreen> {
   int _selectedFilter = 0; // 0=All, 1=Voice, 2=Video
 
+  // Dummy data until real calling is added
   final List<Map<String, dynamic>> _calls = [
     {
       'name': 'Ayesha Khan',
@@ -64,8 +67,21 @@ class _CallsScreenState extends State<CallsScreen> {
     },
   ];
 
+  // Calls shown for the selected tab
+  List<Map<String, dynamic>> get _filteredCalls {
+    if (_selectedFilter == 1) {
+      return _calls.where((call) => call['isVideo'] == false).toList();
+    }
+    if (_selectedFilter == 2) {
+      return _calls.where((call) => call['isVideo'] == true).toList();
+    }
+    return _calls;
+  }
+
   @override
   Widget build(BuildContext context) {
+    final calls = _filteredCalls;
+
     return Scaffold(
       backgroundColor: AppColors.background,
       body: SafeArea(
@@ -84,7 +100,7 @@ class _CallsScreenState extends State<CallsScreen> {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Text(
-                    "Calls",
+                    AppStrings.calls,
                     style: TextStyle(
                       fontSize: 24.08.sp,
                       fontWeight: FontWeight.w600,
@@ -108,18 +124,18 @@ class _CallsScreenState extends State<CallsScreen> {
               // Tabs: All / Voice / Video
               Row(
                 children: [
-                  _buildTab("All", 0),
+                  _buildTab(AppStrings.all, 0),
                   SizedBox(width: 50.w),
-                  _buildTab("Voice", 1),
+                  _buildTab(AppStrings.voice, 1),
                   SizedBox(width: 40.w),
-                  _buildTab("Video", 2),
+                  _buildTab(AppStrings.video, 2),
                 ],
               ),
 
               SizedBox(height: 24.h),
 
               Text(
-                "Recent",
+                AppStrings.recent,
                 style: TextStyle(
                   fontSize: 14.sp,
                   fontWeight: FontWeight.w600,
@@ -131,100 +147,111 @@ class _CallsScreenState extends State<CallsScreen> {
 
               // Calls list
               Expanded(
-                child: ListView.separated(
-                  itemCount: _calls.length,
-                  separatorBuilder: (context, index) => SizedBox(height: 16.h),
-                  itemBuilder: (context, index) {
-                    final call = _calls[index];
-                    final isMissed = call['isMissed'] as bool;
-                    final isVideo = call['isVideo'] as bool;
+                child: calls.isEmpty
+                    ? Center(
+                        child: Text(
+                          AppStrings.noCallsYet,
+                          style: TextStyle(
+                            fontSize: 13.sp,
+                            color: AppColors.textGrey,
+                          ),
+                        ),
+                      )
+                    : ListView.separated(
+                        itemCount: calls.length,
+                        separatorBuilder: (context, index) =>
+                            SizedBox(height: 16.h),
+                        itemBuilder: (context, index) {
+                          final call = calls[index];
+                          final isMissed = call['isMissed'] as bool;
+                          final isVideo = call['isVideo'] as bool;
 
-                    return GestureDetector(
-                      onTap: () {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(
-                            content: Text("Calling isn't available yet"),
-                          ),
-                        );
-                      },
-                      child: Row(
-                        children: [
-                          CircleAvatar(
-                            radius: 24.r,
-                            backgroundColor: AppColors.primaryLight,
-                            backgroundImage:
-                                AssetImage(call['avatar'] as String),
-                          ),
-                          SizedBox(width: 12.w),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
+                          return GestureDetector(
+                            onTap: () {
+                              AppSnackBar.showInfo(
+                                context,
+                                AppStrings.callingNotAvailable,
+                              );
+                            },
+                            child: Row(
                               children: [
-                                Text(
-                                  call['name'] as String,
-                                  style: TextStyle(
-                                    fontSize: 14.sp,
-                                    fontWeight: FontWeight.w600,
-                                    color: AppColors.textDark,
+                                CircleAvatar(
+                                  radius: 24.r,
+                                  backgroundColor: AppColors.primaryLight,
+                                  backgroundImage:
+                                      AssetImage(call['avatar'] as String),
+                                ),
+                                SizedBox(width: 12.w),
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        call['name'] as String,
+                                        style: TextStyle(
+                                          fontSize: 14.sp,
+                                          fontWeight: FontWeight.w600,
+                                          color: AppColors.textDark,
+                                        ),
+                                      ),
+                                      SizedBox(height: 2.h),
+                                      Row(
+                                        children: [
+                                          Icon(
+                                            isMissed
+                                                ? Icons.call_missed
+                                                : Icons.call_made,
+                                            size: 13.sp,
+                                            color: isMissed
+                                                ? Colors.red
+                                                : AppColors.textGrey,
+                                          ),
+                                          SizedBox(width: 4.w),
+                                          Text(
+                                            call['type'] as String,
+                                            style: TextStyle(
+                                              fontSize: 12.sp,
+                                              color: isMissed
+                                                  ? Colors.red
+                                                  : AppColors.textGrey,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ],
                                   ),
                                 ),
-                                SizedBox(height: 2.h),
-                                Row(
+                                SizedBox(width: 8.w),
+                                Column(
+                                  crossAxisAlignment: CrossAxisAlignment.end,
                                   children: [
-                                    Icon(
-                                      isMissed
-                                          ? Icons.call_missed
-                                          : Icons.call_made,
-                                      size: 13.sp,
-                                      color: isMissed
-                                          ? Colors.red
-                                          : AppColors.textGrey,
-                                    ),
-                                    SizedBox(width: 4.w),
                                     Text(
-                                      call['type'] as String,
+                                      call['time'] as String,
                                       style: TextStyle(
-                                        fontSize: 12.sp,
-                                        color: isMissed
-                                            ? Colors.red
-                                            : AppColors.textGrey,
+                                        fontSize: 11.sp,
+                                        color: AppColors.textGrey,
+                                      ),
+                                    ),
+                                    SizedBox(height: 6.h),
+                                    SvgPicture.asset(
+                                      isVideo
+                                          ? 'assets/icons/call_video_icon.svg'
+                                          : 'assets/icons/call_voice_icon.svg',
+                                      width: isVideo ? 17.w : 15.w,
+                                      height: isVideo ? 11.h : 15.94.h,
+                                      colorFilter: ColorFilter.mode(
+                                        AppColors.primary,
+                                        BlendMode.srcIn,
                                       ),
                                     ),
                                   ],
                                 ),
                               ],
                             ),
-                          ),
-                          SizedBox(width: 8.w),
-                          Column(
-                            crossAxisAlignment: CrossAxisAlignment.end,
-                            children: [
-                              Text(
-                                call['time'] as String,
-                                style: TextStyle(
-                                  fontSize: 11.sp,
-                                  color: AppColors.textGrey,
-                                ),
-                              ),
-                              SizedBox(height: 6.h),
-                              SvgPicture.asset(
-                                isVideo
-                                    ? 'assets/icons/call_video_icon.svg'
-                                    : 'assets/icons/call_voice_icon.svg',
-                                width: isVideo ? 17.w : 15.w,
-                                height: isVideo ? 11.h : 15.94.h,
-                                colorFilter: ColorFilter.mode(
-                                  AppColors.primary,
-                                  BlendMode.srcIn,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ],
+                          );
+                        },
                       ),
-                    );
-                  },
-                ),
               ),
             ],
           ),
