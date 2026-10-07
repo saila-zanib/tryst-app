@@ -7,6 +7,9 @@ class AppStrings {
   static const String password = "Password";
   static const String confirmPassword = "Confirm Password";
   static const String fullName = "Full Name";
+  static const String username = "Username";
+  static const String continueText = "Continue";
+  static const String saving = "Saving...";
   static const String orContinueWith = "Or continue with";
   static const String apple = "Apple";
   static const String google = "Google";
@@ -15,7 +18,10 @@ class AppStrings {
   // ---------- Validation ----------
   static const String fillAllFields = "Please fill in all fields";
   static const String enterEmailAndPassword = "Please enter your email and password";
+  static const String enterNameAndUsername = "Please enter your name and username";
   static const String nameRequired = "Full name is required";
+  static const String usernameRequired = "Username is required";
+  static const String usernameNoSpaces = "Username cannot contain spaces";
   static const String emailRequired = "Email is required";
   static const String invalidEmail = "Please enter a valid email";
   static const String passwordRequired = "Password is required";
@@ -53,4 +59,13 @@ class AppStrings {
   static const String backToLogin = "Back to login";
   static const String resetLinkSent = "Password reset link sent. Please check your email.";
   static const String resetEmailFailed = "Failed to send reset email";
+
+  // ---------- Complete Profile ----------
+  static const String completeYourProfile = "Complete Your Profile";
+  static const String completeProfileSubtitle = "Add a few details to help others\nknow you better.";
+  static const String enterFullName = "Enter your full name";
+  static const String enterUsername = "Enter username";
+  static const String bioOptional = "Bio (optional)";
+  static const String bioHint = "Tell us about yourself";
+  static const String profileSaveFailed = "Failed to save profile";
 }

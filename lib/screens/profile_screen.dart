@@ -3,7 +3,10 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:provider/provider.dart';
 import '../constants/app_colors.dart';
+import '../constants/app_strings.dart';
+import '../core/utils/validation/profile_validation.dart';
 import '../providers/user_provider.dart';
+import '../widgets/app_snackbar.dart';
 import '../widgets/primary_button.dart';
 import 'select_interests_screen.dart';
 
@@ -23,25 +26,22 @@ class _ProfileScreenState extends State<ProfileScreen> {
   @override
   void initState() {
     super.initState();
-    _bioController.addListener(() {
-      setState(() {
-        _bioLength = _bioController.text.length;
-      });
+    _bioController.addListener(_updateBioLength);
+  }
+
+  void _updateBioLength() {
+    setState(() {
+      _bioLength = _bioController.text.length;
     });
   }
 
   @override
   void dispose() {
+    _bioController.removeListener(_updateBioLength);
     _nameController.dispose();
     _usernameController.dispose();
     _bioController.dispose();
     super.dispose();
-  }
-
-  void _showMessage(String message) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(message)),
-    );
   }
 
   Future<void> _saveProfile() async {
@@ -49,8 +49,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
     final username = _usernameController.text.trim();
     final bio = _bioController.text.trim();
 
-    if (name.isEmpty || username.isEmpty) {
-      _showMessage("Please enter your name and username");
+    // Validation from core
+    final error = ProfileValidation.validateProfile(
+      name: name,
+      username: username,
+    );
+    if (error != null) {
+      AppSnackBar.showError(context, error);
       return;
     }
 
@@ -71,7 +76,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
         ),
       );
     } else {
-      _showMessage(userProvider.errorMessage ?? "Failed to save profile");
+      AppSnackBar.showError(
+        context,
+        userProvider.errorMessage ?? AppStrings.profileSaveFailed,
+      );
     }
   }
 
@@ -106,7 +114,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   child: Column(
                     children: [
                       Text(
-                        "Complete Your Profile",
+                        AppStrings.completeYourProfile,
                         style: TextStyle(
                           fontSize: 20.67.sp,
                           fontWeight: FontWeight.w600,
@@ -115,7 +123,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       ),
                       SizedBox(height: 6.h),
                       Text(
-                        "Add a few details to help others\nknow you better.",
+                        AppStrings.completeProfileSubtitle,
                         textAlign: TextAlign.center,
                         style: TextStyle(
                           fontSize: 13.sp,
@@ -140,7 +148,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 SizedBox(height: 24.h),
 
                 Text(
-                  "Full Name",
+                  AppStrings.fullName,
                   style: TextStyle(
                     fontWeight: FontWeight.w500,
                     fontSize: 12.94.sp,
@@ -152,7 +160,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   controller: _nameController,
                   style: TextStyle(fontSize: 14.sp, color: AppColors.textDark),
                   decoration: InputDecoration(
-                    hintText: "Enter your full name",
+                    hintText: AppStrings.enterFullName,
                     hintStyle: TextStyle(
                         fontSize: 14.sp, color: AppColors.textGrey),
                     filled: true,
@@ -169,7 +177,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 SizedBox(height: 16.h),
 
                 Text(
-                  "Username",
+                  AppStrings.username,
                   style: TextStyle(
                     fontWeight: FontWeight.w500,
                     fontSize: 12.94.sp,
@@ -181,7 +189,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   controller: _usernameController,
                   style: TextStyle(fontSize: 14.sp, color: AppColors.textDark),
                   decoration: InputDecoration(
-                    hintText: "Enter username",
+                    hintText: AppStrings.enterUsername,
                     hintStyle: TextStyle(
                         fontSize: 14.sp, color: AppColors.textGrey),
                     filled: true,
@@ -198,7 +206,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 SizedBox(height: 16.h),
 
                 Text(
-                  "Bio (optional)",
+                  AppStrings.bioOptional,
                   style: TextStyle(
                     fontWeight: FontWeight.w500,
                     fontSize: 12.94.sp,
@@ -215,7 +223,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       style: TextStyle(
                           fontSize: 14.sp, color: AppColors.textDark),
                       decoration: InputDecoration(
-                        hintText: "Tell us about yourself",
+                        hintText: AppStrings.bioHint,
                         hintStyle: TextStyle(
                             fontSize: 14.sp, color: AppColors.textGrey),
                         filled: true,
@@ -246,7 +254,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 SizedBox(height: 24.h),
 
                 PrimaryButton(
-                  label: isSaving ? "Saving..." : "Continue",
+                  label: isSaving ? AppStrings.saving : AppStrings.continueText,
                   onPressed: () {
                     if (isSaving) return;
                     _saveProfile();
