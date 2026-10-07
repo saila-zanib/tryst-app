@@ -29,6 +29,7 @@ class AppStrings {
   static const String confirmPasswordRequired = "Please confirm your password";
   static const String passwordsDoNotMatch = "Passwords do not match";
   static const String agreeToTerms = "Please agree to the terms to continue";
+  static const String selectAtLeastOneInterest = "Please select at least one interest";
 
   // ---------- Login ----------
   static const String welcomeBack = "Welcome back";
@@ -68,4 +69,21 @@ class AppStrings {
   static const String bioOptional = "Bio (optional)";
   static const String bioHint = "Tell us about yourself";
   static const String profileSaveFailed = "Failed to save profile";
+
+  // ---------- Select Interests ----------
+  static const String selectInterests = "Select Interests";
+  static const String selectInterestsSubtitle = "Choose topics you're interested in\nto personalize your experience.";
+  static const String interestsSaveFailed = "Failed to save interests";
+
+  // Interest names (also saved to Firestore, so don't change spelling)
+  static const String technology = "Technology";
+  static const String design = "Design";
+  static const String business = "Business";
+  static const String marketing = "Marketing";
+  static const String photography = "Photography";
+  static const String travel = "Travel";
+  static const String music = "Music";
+  static const String sports = "Sports";
+  static const String books = "Books";
+  static const String health = "Health";
 }

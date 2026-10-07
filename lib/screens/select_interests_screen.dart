@@ -3,7 +3,10 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:provider/provider.dart';
 import '../constants/app_colors.dart';
+import '../constants/app_strings.dart';
+import '../core/utils/validation/interests_validation.dart';
 import '../providers/user_provider.dart';
+import '../widgets/app_snackbar.dart';
 import '../widgets/primary_button.dart';
 import 'notification_permission_screen.dart';
 
@@ -19,7 +22,7 @@ class _SelectInterestsScreenState extends State<SelectInterestsScreen> {
 
   final List<Map<String, dynamic>> _interests = [
     {
-      'label': 'Technology',
+      'label': AppStrings.technology,
       'icon': 'assets/icons/interest_technology.svg',
       'selected': false,
       'iconWidth': 19.0,
@@ -28,7 +31,7 @@ class _SelectInterestsScreenState extends State<SelectInterestsScreen> {
       'selectedBorder': const Color(0xFF9984FF),
     },
     {
-      'label': 'Design',
+      'label': AppStrings.design,
       'icon': 'assets/icons/interest_design.svg',
       'selected': false,
       'iconWidth': 33.0,
@@ -37,56 +40,56 @@ class _SelectInterestsScreenState extends State<SelectInterestsScreen> {
       'selectedBorder': const Color(0xFF9984FF),
     },
     {
-      'label': 'Business',
+      'label': AppStrings.business,
       'icon': 'assets/icons/interest_briefcase.svg',
       'selected': false,
       'iconWidth': 18.0,
       'iconHeight': 16.88,
     },
     {
-      'label': 'Marketing',
+      'label': AppStrings.marketing,
       'icon': 'assets/icons/interest_marketing.svg',
       'selected': false,
       'iconWidth': 19.0,
       'iconHeight': 19.0,
     },
     {
-      'label': 'Photography',
+      'label': AppStrings.photography,
       'icon': 'assets/icons/interest_camera.svg',
       'selected': false,
       'iconWidth': 18.0,
       'iconHeight': 15.75,
     },
     {
-      'label': 'Travel',
+      'label': AppStrings.travel,
       'icon': 'assets/icons/interest_cross.svg',
       'selected': false,
       'iconWidth': 22.0,
       'iconHeight': 22.0,
     },
     {
-      'label': 'Music',
+      'label': AppStrings.music,
       'icon': 'assets/icons/interest_music.svg',
       'selected': false,
       'iconWidth': 15.0,
       'iconHeight': 17.5,
     },
     {
-      'label': 'Sports',
+      'label': AppStrings.sports,
       'icon': 'assets/icons/interest_globe.svg',
       'selected': false,
       'iconWidth': 19.0,
       'iconHeight': 19.0,
     },
     {
-      'label': 'Books',
+      'label': AppStrings.books,
       'icon': 'assets/icons/interest_book.svg',
       'selected': false,
       'iconWidth': 18.0,
       'iconHeight': 16.11,
     },
     {
-      'label': 'Health',
+      'label': AppStrings.health,
       'icon': 'assets/icons/interest_heart.svg',
       'selected': false,
       'iconWidth': 19.0,
@@ -94,17 +97,18 @@ class _SelectInterestsScreenState extends State<SelectInterestsScreen> {
     },
   ];
 
-  void _showMessage(String message) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(message)),
-    );
-  }
-
   Future<void> _saveInterests() async {
     final selected = _interests
         .where((interest) => interest['selected'] == true)
         .map((interest) => interest['label'] as String)
         .toList();
+
+    // Validation from core
+    final error = InterestsValidation.validateInterests(selected);
+    if (error != null) {
+      AppSnackBar.showError(context, error);
+      return;
+    }
 
     final userProvider = context.read<UserProvider>();
     final success = await userProvider.saveInterests(selected);
@@ -119,7 +123,10 @@ class _SelectInterestsScreenState extends State<SelectInterestsScreen> {
         ),
       );
     } else {
-      _showMessage(userProvider.errorMessage ?? "Failed to save interests");
+      AppSnackBar.showError(
+        context,
+        userProvider.errorMessage ?? AppStrings.interestsSaveFailed,
+      );
     }
   }
 
@@ -153,7 +160,7 @@ class _SelectInterestsScreenState extends State<SelectInterestsScreen> {
                 child: Column(
                   children: [
                     Text(
-                      "Select Interests",
+                      AppStrings.selectInterests,
                       style: TextStyle(
                         fontSize: 20.67.sp,
                         fontWeight: FontWeight.w600,
@@ -162,7 +169,7 @@ class _SelectInterestsScreenState extends State<SelectInterestsScreen> {
                     ),
                     SizedBox(height: 6.h),
                     Text(
-                      "Choose topics you're interested in\nto personalize your experience.",
+                      AppStrings.selectInterestsSubtitle,
                       textAlign: TextAlign.center,
                       style: TextStyle(
                         fontSize: 13.sp,
@@ -260,7 +267,7 @@ class _SelectInterestsScreenState extends State<SelectInterestsScreen> {
               SizedBox(height: 16.h),
 
               PrimaryButton(
-                label: isSaving ? "Saving..." : "Continue",
+                label: isSaving ? AppStrings.saving : AppStrings.continueText,
                 onPressed: () {
                   if (isSaving) return;
                   _saveInterests();
