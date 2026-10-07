@@ -2,7 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:provider/provider.dart';
 import '../constants/app_colors.dart';
+import '../constants/app_strings.dart';
+import '../core/utils/validation/login_validation.dart';
 import '../providers/auth_provider.dart';
+import '../widgets/app_snackbar.dart';
 import '../widgets/app_text_field.dart';
 
 class ForgotPasswordScreen extends StatefulWidget {
@@ -21,17 +24,13 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
     super.dispose();
   }
 
-  void _showMessage(String message) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(message)),
-    );
-  }
-
   Future<void> _sendResetEmail() async {
     final email = _emailController.text.trim();
 
-    if (email.isEmpty) {
-      _showMessage("Please enter your email");
+    // Validation from core (reused from login)
+    final error = LoginValidation.validateEmail(email);
+    if (error != null) {
+      AppSnackBar.showError(context, error);
       return;
     }
 
@@ -41,10 +40,13 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
     if (!mounted) return;
 
     if (success) {
-      _showMessage("Password reset link sent. Please check your email.");
+      AppSnackBar.showSuccess(context, AppStrings.resetLinkSent);
       Navigator.pop(context);
     } else {
-      _showMessage(authProvider.errorMessage ?? "Failed to send reset email");
+      AppSnackBar.showError(
+        context,
+        authProvider.errorMessage ?? AppStrings.resetEmailFailed,
+      );
     }
   }
 
@@ -83,7 +85,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                         // Heading
                         Center(
                           child: Text(
-                            "Forgot Password",
+                            AppStrings.forgotPasswordTitle,
                             style: TextStyle(
                               fontFamily: 'Inter',
                               fontSize: 20.67.sp,
@@ -98,7 +100,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                         // Subtitle
                         Center(
                           child: Text(
-                            "Enter your email to reset your password",
+                            AppStrings.forgotPasswordSubtitle,
                             textAlign: TextAlign.center,
                             style: TextStyle(
                               fontFamily: 'Inter',
@@ -114,7 +116,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                         // Email field
                         AppTextField(
                           controller: _emailController,
-                          hintText: "Email Address",
+                          hintText: AppStrings.emailAddress,
                           prefixIconPath: 'assets/icons/email_icon.svg',
                           isSvg: true,
                         ),
@@ -137,7 +139,9 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                               _sendResetEmail();
                             },
                             child: Text(
-                              isLoading ? "Sending..." : "Send Reset Link",
+                              isLoading
+                                  ? AppStrings.sending
+                                  : AppStrings.sendResetLink,
                               style: TextStyle(
                                 fontFamily: 'Inter',
                                 fontSize: 15.44.sp,
@@ -155,7 +159,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                           child: GestureDetector(
                             onTap: () => Navigator.pop(context),
                             child: Text(
-                              "Back to login",
+                              AppStrings.backToLogin,
                               style: TextStyle(
                                 fontFamily: 'Inter',
                                 fontSize: 15.44.sp,
