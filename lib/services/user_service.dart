@@ -1,9 +1,10 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import '../constants/firebase_collections.dart';
 import '../models/user_model.dart';
 
 class UserService {
   final CollectionReference _users =
-      FirebaseFirestore.instance.collection('users');
+      FirebaseFirestore.instance.collection(FirebaseCollections.users);
 
   // Save profile (Complete Your Profile screen)
   Future<void> saveProfile({

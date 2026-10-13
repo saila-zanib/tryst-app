@@ -1,10 +1,13 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import '../constants/firebase_collections.dart';
 import '../models/chat_model.dart';
 import '../models/message_model.dart';
 
 class ChatService {
-  final CollectionReference _chats =
-      FirebaseFirestore.instance.collection('chats');
+  final FirebaseFirestore _firestore = FirebaseFirestore.instance;
+
+  CollectionReference get _chats =>
+      _firestore.collection(FirebaseCollections.chats);
 
   // Same chatId for both users (sorted UIDs joined with _)
   String getChatId(String uid1, String uid2) {
@@ -12,7 +15,7 @@ class ChatService {
     return ids.join('_');
   }
 
-  // Send a message and update the chat's last message
+  // Send a message and update the chat's last message — both together
   Future<void> sendMessage({
     required String currentUid,
     required String otherUserId,
@@ -20,27 +23,34 @@ class ChatService {
   }) async {
     final chatId = getChatId(currentUid, otherUserId);
     final chatRef = _chats.doc(chatId);
+    final messageRef =
+        chatRef.collection(FirebaseCollections.messages).doc();
 
     final message = MessageModel(
-      id: '',
+      id: messageRef.id,
       senderId: currentUid,
       text: text.trim(),
     );
 
-    await chatRef.collection('messages').add(message.toMap());
+    // WriteBatch: both writes succeed together, or both fail together
+    final batch = _firestore.batch();
 
-    await chatRef.set({
+    batch.set(messageRef, message.toMap());
+
+    batch.set(chatRef, {
       'participants': [currentUid, otherUserId]..sort(),
       'lastMessage': text.trim(),
       'lastMessageTime': FieldValue.serverTimestamp(),
     }, SetOptions(merge: true));
+
+    await batch.commit();
   }
 
   // Live messages of one chat (newest first)
   Stream<List<MessageModel>> messagesStream(String chatId) {
     return _chats
         .doc(chatId)
-        .collection('messages')
+        .collection(FirebaseCollections.messages)
         .orderBy('timestamp', descending: true)
         .snapshots()
         .map((snapshot) => snapshot.docs
