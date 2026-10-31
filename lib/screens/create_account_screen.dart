@@ -10,7 +10,9 @@ import '../widgets/app_snackbar.dart';
 import '../widgets/primary_button.dart';
 import '../widgets/app_text_field.dart';
 import '../widgets/social_button.dart';
-import 'otp_verification_screen.dart';
+// OTP screen disabled for now: Firebase does not send a 6-digit email OTP.
+// import 'otp_verification_screen.dart';
+import 'profile_screen.dart';
 
 class CreateAccountScreen extends StatefulWidget {
   const CreateAccountScreen({super.key});
@@ -62,10 +64,19 @@ class _CreateAccountScreenState extends State<CreateAccountScreen> {
     if (!mounted) return;
 
     if (success) {
+      // OTP step disabled for now (Firebase does not send email OTP).
+      // Navigator.push(
+      //   context,
+      //   MaterialPageRoute(
+      //     builder: (context) => const OtpVerificationScreen(),
+      //   ),
+      // );
+
+      // Go straight to Complete Your Profile
       Navigator.push(
         context,
         MaterialPageRoute(
-          builder: (context) => const OtpVerificationScreen(),
+          builder: (context) => const ProfileScreen(),
         ),
       );
     } else {
