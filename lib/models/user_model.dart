@@ -8,6 +8,8 @@ class UserModel {
   final String bio;
   final List<String> interests;
   final DateTime? createdAt;
+  final bool isOnline;
+  final DateTime? lastSeen;
 
   UserModel({
     required this.uid,
@@ -17,6 +19,8 @@ class UserModel {
     this.bio = '',
     this.interests = const [],
     this.createdAt,
+    this.isOnline = false,
+    this.lastSeen,
   });
 
   // First letter of name, used for avatar
@@ -32,6 +36,8 @@ class UserModel {
       bio: data['bio'] ?? '',
       interests: List<String>.from(data['interests'] ?? []),
       createdAt: (data['createdAt'] as Timestamp?)?.toDate(),
+      isOnline: data['isOnline'] ?? false,
+      lastSeen: (data['lastSeen'] as Timestamp?)?.toDate(),
     );
   }
 

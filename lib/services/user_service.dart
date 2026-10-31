@@ -30,6 +30,14 @@ class UserService {
     }, SetOptions(merge: true));
   }
 
+  // Online / offline status
+  Future<void> updateOnlineStatus(String uid, bool isOnline) async {
+    await _users.doc(uid).set({
+      'isOnline': isOnline,
+      'lastSeen': FieldValue.serverTimestamp(),
+    }, SetOptions(merge: true));
+  }
+
   // Get one user once
   Future<UserModel?> getUser(String uid) async {
     final doc = await _users.doc(uid).get();

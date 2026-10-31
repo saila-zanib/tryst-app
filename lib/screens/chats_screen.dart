@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 import '../constants/app_colors.dart';
 import '../providers/chat_provider.dart';
 import '../providers/user_provider.dart';
+import '../providers/user_status_provider.dart';
 import 'chat_conversation_screen.dart';
 import '../widgets/chat_options_bottom_sheet.dart';
 
@@ -21,11 +22,12 @@ class _ChatsScreenState extends State<ChatsScreen> {
   @override
   void initState() {
     super.initState();
-    // Start loading chats and users after the first frame
+    // Start loading chats and users, and mark me online, after the first frame
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       context.read<ChatProvider>().listenToChats();
       context.read<UserProvider>().listenToUsers();
+      context.read<UserStatusProvider>().start();
     });
   }
 

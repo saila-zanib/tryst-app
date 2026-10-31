@@ -6,6 +6,7 @@ import '../constants/app_colors.dart';
 import '../providers/auth_provider.dart';
 import '../providers/chat_provider.dart';
 import '../providers/user_provider.dart';
+import '../providers/user_status_provider.dart';
 import 'login_screen.dart';
 import 'settings_screen.dart';
 
@@ -27,12 +28,16 @@ class _ProfileTabScreenState extends State<ProfileTabScreen> {
     final authProvider = context.read<AppAuthProvider>();
     final userProvider = context.read<UserProvider>();
     final chatProvider = context.read<ChatProvider>();
+    final statusProvider = context.read<UserStatusProvider>();
 
-    // 1. Stop listening to old user's data
+    // 1. Mark me offline (must happen BEFORE sign out)
+    await statusProvider.stop();
+
+    // 2. Stop listening to old user's data
     chatProvider.clear();
     userProvider.clear();
 
-    // 2. Sign out
+    // 3. Sign out
     await authProvider.logout();
 
     if (!mounted) return;

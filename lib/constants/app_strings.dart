@@ -112,4 +112,15 @@ class AppStrings {
   static const String noBioYet = "No bio yet";
   static const String noUsername = "No username";
   static const String noInterestsYet = "No interests added";
+
+  // ---------- Online Status ----------
+  static const String online = "Online";
+  static const String offline = "Offline";
+  static const String lastSeenToday = "Last seen today at ";
+  static const String lastSeenYesterday = "Last seen yesterday at ";
+  static const String lastSeenOn = "Last seen ";
+
+  // ---------- Chat ----------
+  static const String sayHello = "Say hello 👋";
+  static const String typeMessage = "Type a message...";
 }

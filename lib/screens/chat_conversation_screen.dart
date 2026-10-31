@@ -3,8 +3,11 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:provider/provider.dart';
 import '../constants/app_colors.dart';
+import '../constants/app_strings.dart';
 import '../core/utils/name_utils.dart';
+import '../core/utils/time_utils.dart';
 import '../providers/chat_provider.dart';
+import '../providers/user_provider.dart';
 import '../widgets/attachment_bottom_sheet.dart';
 import 'user_details_screen.dart';
 
@@ -29,6 +32,7 @@ class _ChatConversationScreenState extends State<ChatConversationScreen> {
 
   static const Color _messageTextColor = Color(0xFF525255);
   static const Color _timeTextColor = Color(0xFFAFAFAF);
+  static const Color _onlineColor = Color(0xFF30A46C);
 
   // Saved here so we can safely use it in dispose()
   late final ChatProvider _chatProvider;
@@ -107,7 +111,7 @@ class _ChatConversationScreenState extends State<ChatConversationScreen> {
     if (messages.isEmpty) {
       return Center(
         child: Text(
-          "Say hello 👋",
+          AppStrings.sayHello,
           style: TextStyle(
             fontSize: 13.sp,
             color: AppColors.textGrey,
@@ -125,7 +129,7 @@ class _ChatConversationScreenState extends State<ChatConversationScreen> {
         final isMe = chatProvider.isMine(message);
         final timeText = message.timestamp != null
             ? TimeOfDay.fromDateTime(message.timestamp!).format(context)
-            : "Sending...";
+            : AppStrings.sending;
 
         return Align(
           alignment: isMe ? Alignment.centerRight : Alignment.centerLeft,
@@ -173,6 +177,16 @@ class _ChatConversationScreenState extends State<ChatConversationScreen> {
 
   @override
   Widget build(BuildContext context) {
+    // Live data of the other user (online / last seen)
+    final otherUser =
+        context.watch<UserProvider>().getUserById(widget.otherUserId);
+    final isOnline = otherUser?.isOnline ?? false;
+    final statusText = TimeUtils.onlineStatus(
+      context,
+      isOnline: isOnline,
+      lastSeen: otherUser?.lastSeen,
+    );
+
     return Scaffold(
       backgroundColor: AppColors.background,
       body: SafeArea(
@@ -224,10 +238,14 @@ class _ChatConversationScreenState extends State<ChatConversationScreen> {
                                     ),
                                   ),
                                   Text(
-                                    "Online",
+                                    statusText,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
                                     style: TextStyle(
                                       fontSize: 11.sp,
-                                      color: AppColors.textGrey,
+                                      color: isOnline
+                                          ? _onlineColor
+                                          : AppColors.textGrey,
                                     ),
                                   ),
                                 ],
@@ -309,7 +327,7 @@ class _ChatConversationScreenState extends State<ChatConversationScreen> {
                                 keyboardType: TextInputType.multiline,
                                 textInputAction: TextInputAction.newline,
                                 decoration: InputDecoration(
-                                  hintText: "Type a message...",
+                                  hintText: AppStrings.typeMessage,
                                   hintStyle: TextStyle(
                                     fontSize: 14.sp,
                                     color: AppColors.textGrey,
