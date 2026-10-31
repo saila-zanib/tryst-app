@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:provider/provider.dart';
 import '../constants/app_colors.dart';
+import '../constants/app_strings.dart';
+import '../providers/auth_provider.dart';
 import 'verification_success_screen.dart';
 
 class OtpVerificationScreen extends StatefulWidget {
@@ -59,6 +62,9 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
 
   @override
   Widget build(BuildContext context) {
+    // Show the signed-up user's email instead of a phone number
+    final email = context.read<AppAuthProvider>().currentUser?.email ?? '';
+
     return Scaffold(
       backgroundColor: AppColors.background,
       body: SafeArea(
@@ -94,7 +100,7 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
                               child: Column(
                                 children: [
                                   Text(
-                                    "Verify Your Account",
+                                    AppStrings.verifyYourAccount,
                                     style: TextStyle(
                                       fontSize: 20.67.sp,
                                       fontWeight: FontWeight.w600,
@@ -103,7 +109,7 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
                                   ),
                                   SizedBox(height: 8.h),
                                   Text(
-                                    "We've sent a 6-digit code to",
+                                    AppStrings.codeSentTo,
                                     textAlign: TextAlign.center,
                                     style: TextStyle(
                                       fontFamily: 'Inter',
@@ -114,7 +120,7 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
                                   ),
                                   SizedBox(height: 4.h),
                                   Text(
-                                    "+92 300 1234567",
+                                    email,
                                     style: TextStyle(
                                       fontSize: 14.sp,
                                       fontWeight: FontWeight.w600,
@@ -214,7 +220,7 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
                         child: Column(
                           children: [
                             Text(
-                              "Didn't receive the code?",
+                              AppStrings.didntReceiveCode,
                               style: TextStyle(
                                 fontSize: 13.sp,
                                 color: AppColors.textGrey,
@@ -224,7 +230,7 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
                             GestureDetector(
                               onTap: () {},
                               child: Text(
-                                "Resend Code",
+                                AppStrings.resendCode,
                                 style: TextStyle(
                                   fontSize: 13.sp,
                                   fontWeight: FontWeight.w600,
@@ -239,63 +245,7 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
                       const Expanded(child: SizedBox()),
 
                       // Old custom keypad UI (commented out as per software house's request)
-                      // Padding(
-                      //   padding:
-                      //       EdgeInsets.symmetric(horizontal: 8.w, vertical: 12.h),
-                      //   child: Column(
-                      //     children: [
-                      //       ["1", "2", "3"],
-                      //       ["4", "5", "6"],
-                      //       ["7", "8", "9"],
-                      //       ["*", "0", "back"],
-                      //     ].map((row) {
-                      //       return Padding(
-                      //         padding: EdgeInsets.only(bottom: 8.h),
-                      //         child: Row(
-                      //           mainAxisAlignment:
-                      //               MainAxisAlignment.spaceBetween,
-                      //           children: row.map((key) {
-                      //             return GestureDetector(
-                      //               onTap: () => _onKeyTap(key),
-                      //               child: Container(
-                      //                 width: 111.67.w,
-                      //                 height: 56.h,
-                      //                 alignment: Alignment.center,
-                      //                 decoration: BoxDecoration(
-                      //                   color: Colors.white,
-                      //                   borderRadius:
-                      //                       BorderRadius.circular(12.r),
-                      //                   boxShadow: [
-                      //                     BoxShadow(
-                      //                       color: Colors.black.withAlpha(15),
-                      //                       blurRadius: 4,
-                      //                       offset: const Offset(0, 2),
-                      //                     ),
-                      //                   ],
-                      //                 ),
-                      //                 child: key == "back"
-                      //                     ? Icon(
-                      //                         Icons.backspace_outlined,
-                      //                         size: 18.sp,
-                      //                         color: const Color(0xFF010100),
-                      //                       )
-                      //                     : Text(
-                      //                         key,
-                      //                         style: TextStyle(
-                      //                           fontFamily: 'Inter',
-                      //                           fontSize: 24.sp,
-                      //                           fontWeight: FontWeight.w500,
-                      //                           color: const Color(0xFF010100),
-                      //                         ),
-                      //                       ),
-                      //               ),
-                      //             );
-                      //           }).toList(),
-                      //         ),
-                      //       );
-                      //     }).toList(),
-                      //   ),
-                      // ),
+                      // (kept in git history)
 
                       SizedBox(height: 32.h),
                     ],

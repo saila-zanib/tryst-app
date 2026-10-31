@@ -95,4 +95,10 @@ class AppStrings {
   static const String recent = "Recent";
   static const String noCallsYet = "No calls yet";
   static const String callingNotAvailable = "Calling isn't available yet";
+
+  // ---------- OTP Verification ----------
+  static const String verifyYourAccount = "Verify Your Account";
+  static const String codeSentTo = "We've sent a 6-digit code to";
+  static const String didntReceiveCode = "Didn't receive the code?";
+  static const String resendCode = "Resend Code";
 }
