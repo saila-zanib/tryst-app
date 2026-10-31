@@ -3,9 +3,10 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:provider/provider.dart';
 import '../constants/app_colors.dart';
+import '../core/utils/name_utils.dart';
 import '../providers/chat_provider.dart';
 import '../widgets/attachment_bottom_sheet.dart';
-import 'group_details_screen.dart';
+import 'user_details_screen.dart';
 
 class ChatConversationScreen extends StatefulWidget {
   final String name;
@@ -42,26 +43,22 @@ class _ChatConversationScreenState extends State<ChatConversationScreen> {
       if (mounted) _chatProvider.openChat(widget.otherUserId);
     });
 
-    _controller.addListener(() {
-      final hasText = _controller.text.trim().isNotEmpty;
-      if (hasText != _isComposing) {
-        setState(() => _isComposing = hasText);
-      }
-    });
+    _controller.addListener(_onTextChanged);
+  }
+
+  void _onTextChanged() {
+    final hasText = _controller.text.trim().isNotEmpty;
+    if (hasText != _isComposing) {
+      setState(() => _isComposing = hasText);
+    }
   }
 
   @override
   void dispose() {
     _chatProvider.closeChat();
+    _controller.removeListener(_onTextChanged);
     _controller.dispose();
     super.dispose();
-  }
-
-  String _initials(String name) {
-    final parts = name.trim().split(RegExp(r'\s+'));
-    if (parts.isEmpty || parts.first.isEmpty) return "?";
-    if (parts.length == 1) return parts.first[0].toUpperCase();
-    return (parts.first[0] + parts.last[0]).toUpperCase();
   }
 
   Future<void> _sendMessage() async {
@@ -70,6 +67,18 @@ class _ChatConversationScreenState extends State<ChatConversationScreen> {
 
     _controller.clear();
     await _chatProvider.sendMessage(text);
+  }
+
+  void _openUserDetails() {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => UserDetailsScreen(
+          userId: widget.otherUserId,
+          name: widget.name,
+        ),
+      ),
+    );
   }
 
   void _showAttachmentOptions() {
@@ -186,22 +195,14 @@ class _ChatConversationScreenState extends State<ChatConversationScreen> {
                     ),
                     Expanded(
                       child: GestureDetector(
-                        onTap: () {
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (context) =>
-                                  const GroupDetailsScreen(),
-                            ),
-                          );
-                        },
+                        onTap: _openUserDetails,
                         child: Row(
                           children: [
                             CircleAvatar(
                               radius: 20.r,
                               backgroundColor: AppColors.primaryLight,
                               child: Text(
-                                _initials(widget.name),
+                                NameUtils.initials(widget.name),
                                 style: TextStyle(
                                   fontSize: 13.sp,
                                   fontWeight: FontWeight.w600,
@@ -237,14 +238,7 @@ class _ChatConversationScreenState extends State<ChatConversationScreen> {
                       ),
                     ),
                     IconButton(
-                      onPressed: () {
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (context) => const GroupDetailsScreen(),
-                          ),
-                        );
-                      },
+                      onPressed: _openUserDetails,
                       icon: Icon(Icons.more_vert, color: AppColors.textDark),
                     ),
                   ],

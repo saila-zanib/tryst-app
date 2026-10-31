@@ -101,4 +101,15 @@ class AppStrings {
   static const String codeSentTo = "We've sent a 6-digit code to";
   static const String didntReceiveCode = "Didn't receive the code?";
   static const String resendCode = "Resend Code";
+
+  // ---------- User Details ----------
+  static const String contactInfo = "Contact Info";
+  static const String audioCall = "Audio Call";
+  static const String videoCall = "Video Call";
+  static const String message = "Message";
+  static const String bio = "Bio";
+  static const String interests = "Interests";
+  static const String noBioYet = "No bio yet";
+  static const String noUsername = "No username";
+  static const String noInterestsYet = "No interests added";
 }
