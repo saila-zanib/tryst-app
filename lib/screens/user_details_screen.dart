@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../constants/app_colors.dart';
 import '../constants/app_strings.dart';
 import '../core/utils/name_utils.dart';
+import '../providers/call_provider.dart';
 import '../providers/user_provider.dart';
 import '../widgets/app_snackbar.dart';
 import '../widgets/details_action_button.dart';
@@ -19,6 +20,16 @@ class UserDetailsScreen extends StatelessWidget {
     required this.userId,
     required this.name,
   });
+
+  Future<void> _startCall(BuildContext context, {required bool isVideo}) async {
+    // Save the call in the call log
+    await context.read<CallProvider>().logCall(
+          otherUserId: userId,
+          isVideo: isVideo,
+        );
+    if (!context.mounted) return;
+    AppSnackBar.showInfo(context, AppStrings.callingNotAvailable);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -131,18 +142,12 @@ class UserDetailsScreen extends StatelessWidget {
                     DetailsActionButton(
                       icon: Icons.call_outlined,
                       label: AppStrings.audioCall,
-                      onTap: () => AppSnackBar.showInfo(
-                        context,
-                        AppStrings.callingNotAvailable,
-                      ),
+                      onTap: () => _startCall(context, isVideo: false),
                     ),
                     DetailsActionButton(
                       icon: Icons.videocam_outlined,
                       label: AppStrings.videoCall,
-                      onTap: () => AppSnackBar.showInfo(
-                        context,
-                        AppStrings.callingNotAvailable,
-                      ),
+                      onTap: () => _startCall(context, isVideo: true),
                     ),
                   ],
                 ),

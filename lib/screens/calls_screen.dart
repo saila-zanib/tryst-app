@@ -1,8 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:provider/provider.dart';
 import '../constants/app_colors.dart';
 import '../constants/app_strings.dart';
+import '../core/utils/name_utils.dart';
+import '../core/utils/time_utils.dart';
+import '../models/call_model.dart';
+import '../providers/call_provider.dart';
+import '../providers/user_provider.dart';
 import '../widgets/app_snackbar.dart';
 
 class CallsScreen extends StatefulWidget {
@@ -15,73 +21,161 @@ class CallsScreen extends StatefulWidget {
 class _CallsScreenState extends State<CallsScreen> {
   int _selectedFilter = 0; // 0=All, 1=Voice, 2=Video
 
-  // Dummy data until real calling is added
-  final List<Map<String, dynamic>> _calls = [
-    {
-      'name': 'Ayesha Khan',
-      'type': 'Outgoing Voice',
-      'isMissed': false,
-      'isVideo': false,
-      'time': '10:30 AM',
-      'avatar': 'assets/images/ellipse_17_1.png',
-    },
-    {
-      'name': 'Hassan Ali',
-      'type': 'Missed Video',
-      'isMissed': true,
-      'isVideo': true,
-      'time': 'Yesterday',
-      'avatar': 'assets/images/ellipse_17_2.png',
-    },
-    {
-      'name': 'Zara Sheikh',
-      'type': 'Outgoing Video',
-      'isMissed': false,
-      'isVideo': true,
-      'time': 'Yesterday',
-      'avatar': 'assets/images/ellipse_17_3.png',
-    },
-    {
-      'name': 'Ali Raza',
-      'type': 'Outgoing Voice',
-      'isMissed': false,
-      'isVideo': false,
-      'time': '2 days ago',
-      'avatar': 'assets/images/ellipse_17_4.png',
-    },
-    {
-      'name': 'Maham Noor',
-      'type': 'Missed Voice',
-      'isMissed': true,
-      'isVideo': false,
-      'time': '2 days ago',
-      'avatar': 'assets/images/ellipse_17_5.png',
-    },
-    {
-      'name': 'Sara Khan',
-      'type': 'Missed Voice',
-      'isMissed': true,
-      'isVideo': false,
-      'time': 'Yesterday',
-      'avatar': 'assets/images/ellipse_17_6.png',
-    },
-  ];
+  @override
+  void initState() {
+    super.initState();
+    // Start loading calls and users after the first frame
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      context.read<CallProvider>().listenToCalls();
+      context.read<UserProvider>().listenToUsers();
+    });
+  }
 
   // Calls shown for the selected tab
-  List<Map<String, dynamic>> get _filteredCalls {
-    if (_selectedFilter == 1) {
-      return _calls.where((call) => call['isVideo'] == false).toList();
+  List<CallModel> _filter(List<CallModel> calls) {
+    if (_selectedFilter == 1) return calls.where((c) => !c.isVideo).toList();
+    if (_selectedFilter == 2) return calls.where((c) => c.isVideo).toList();
+    return calls;
+  }
+
+  Future<void> _callBack(CallModel call, String otherUserId) async {
+    await context.read<CallProvider>().logCall(
+          otherUserId: otherUserId,
+          isVideo: call.isVideo,
+        );
+    if (!mounted) return;
+    AppSnackBar.showInfo(context, AppStrings.callingNotAvailable);
+  }
+
+  Widget _buildCallList() {
+    final callProvider = context.watch<CallProvider>();
+    final userProvider = context.watch<UserProvider>();
+    final currentUid = callProvider.currentUid;
+    final calls = _filter(callProvider.calls);
+
+    if (callProvider.callsLoading) {
+      return const Center(child: CircularProgressIndicator());
     }
-    if (_selectedFilter == 2) {
-      return _calls.where((call) => call['isVideo'] == true).toList();
+
+    if (callProvider.errorMessage != null && calls.isEmpty) {
+      return Center(child: Text(callProvider.errorMessage!));
     }
-    return _calls;
+
+    if (calls.isEmpty) {
+      return Center(
+        child: Text(
+          AppStrings.noCallsYet,
+          style: TextStyle(
+            fontSize: 13.sp,
+            color: AppColors.textGrey,
+          ),
+        ),
+      );
+    }
+
+    return ListView.separated(
+      itemCount: calls.length,
+      separatorBuilder: (context, index) => SizedBox(height: 16.h),
+      itemBuilder: (context, index) {
+        final call = calls[index];
+        final otherUserId = call.otherUserId(currentUid);
+        final otherUser = userProvider.getUserById(otherUserId);
+        final name = (otherUser != null && otherUser.name.isNotEmpty)
+            ? otherUser.name
+            : AppStrings.unknown;
+
+        final isOutgoing = call.isOutgoing(currentUid);
+        final isMissed = !isOutgoing; // calls never connect yet
+        final label = isOutgoing
+            ? (call.isVideo ? AppStrings.outgoingVideo : AppStrings.outgoingVoice)
+            : (call.isVideo ? AppStrings.missedVideo : AppStrings.missedVoice);
+
+        return GestureDetector(
+          onTap: () => _callBack(call, otherUserId),
+          behavior: HitTestBehavior.opaque,
+          child: Row(
+            children: [
+              CircleAvatar(
+                radius: 24.r,
+                backgroundColor: AppColors.primaryLight,
+                child: Text(
+                  NameUtils.initials(name),
+                  style: TextStyle(
+                    fontSize: 13.sp,
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.primary,
+                  ),
+                ),
+              ),
+              SizedBox(width: 12.w),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      name,
+                      style: TextStyle(
+                        fontSize: 14.sp,
+                        fontWeight: FontWeight.w600,
+                        color: AppColors.textDark,
+                      ),
+                    ),
+                    SizedBox(height: 2.h),
+                    Row(
+                      children: [
+                        Icon(
+                          isMissed ? Icons.call_missed : Icons.call_made,
+                          size: 13.sp,
+                          color: isMissed ? Colors.red : AppColors.textGrey,
+                        ),
+                        SizedBox(width: 4.w),
+                        Text(
+                          label,
+                          style: TextStyle(
+                            fontSize: 12.sp,
+                            color: isMissed ? Colors.red : AppColors.textGrey,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+              SizedBox(width: 8.w),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  Text(
+                    TimeUtils.callTime(context, call.timestamp),
+                    style: TextStyle(
+                      fontSize: 11.sp,
+                      color: AppColors.textGrey,
+                    ),
+                  ),
+                  SizedBox(height: 6.h),
+                  SvgPicture.asset(
+                    call.isVideo
+                        ? 'assets/icons/call_video_icon.svg'
+                        : 'assets/icons/call_voice_icon.svg',
+                    width: call.isVideo ? 17.w : 15.w,
+                    height: call.isVideo ? 11.h : 15.94.h,
+                    colorFilter: ColorFilter.mode(
+                      AppColors.primary,
+                      BlendMode.srcIn,
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        );
+      },
+    );
   }
 
   @override
   Widget build(BuildContext context) {
-    final calls = _filteredCalls;
-
     return Scaffold(
       backgroundColor: AppColors.background,
       body: SafeArea(
@@ -145,114 +239,8 @@ class _CallsScreenState extends State<CallsScreen> {
 
               SizedBox(height: 4.h),
 
-              // Calls list
-              Expanded(
-                child: calls.isEmpty
-                    ? Center(
-                        child: Text(
-                          AppStrings.noCallsYet,
-                          style: TextStyle(
-                            fontSize: 13.sp,
-                            color: AppColors.textGrey,
-                          ),
-                        ),
-                      )
-                    : ListView.separated(
-                        itemCount: calls.length,
-                        separatorBuilder: (context, index) =>
-                            SizedBox(height: 16.h),
-                        itemBuilder: (context, index) {
-                          final call = calls[index];
-                          final isMissed = call['isMissed'] as bool;
-                          final isVideo = call['isVideo'] as bool;
-
-                          return GestureDetector(
-                            onTap: () {
-                              AppSnackBar.showInfo(
-                                context,
-                                AppStrings.callingNotAvailable,
-                              );
-                            },
-                            child: Row(
-                              children: [
-                                CircleAvatar(
-                                  radius: 24.r,
-                                  backgroundColor: AppColors.primaryLight,
-                                  backgroundImage:
-                                      AssetImage(call['avatar'] as String),
-                                ),
-                                SizedBox(width: 12.w),
-                                Expanded(
-                                  child: Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      Text(
-                                        call['name'] as String,
-                                        style: TextStyle(
-                                          fontSize: 14.sp,
-                                          fontWeight: FontWeight.w600,
-                                          color: AppColors.textDark,
-                                        ),
-                                      ),
-                                      SizedBox(height: 2.h),
-                                      Row(
-                                        children: [
-                                          Icon(
-                                            isMissed
-                                                ? Icons.call_missed
-                                                : Icons.call_made,
-                                            size: 13.sp,
-                                            color: isMissed
-                                                ? Colors.red
-                                                : AppColors.textGrey,
-                                          ),
-                                          SizedBox(width: 4.w),
-                                          Text(
-                                            call['type'] as String,
-                                            style: TextStyle(
-                                              fontSize: 12.sp,
-                                              color: isMissed
-                                                  ? Colors.red
-                                                  : AppColors.textGrey,
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                                SizedBox(width: 8.w),
-                                Column(
-                                  crossAxisAlignment: CrossAxisAlignment.end,
-                                  children: [
-                                    Text(
-                                      call['time'] as String,
-                                      style: TextStyle(
-                                        fontSize: 11.sp,
-                                        color: AppColors.textGrey,
-                                      ),
-                                    ),
-                                    SizedBox(height: 6.h),
-                                    SvgPicture.asset(
-                                      isVideo
-                                          ? 'assets/icons/call_video_icon.svg'
-                                          : 'assets/icons/call_voice_icon.svg',
-                                      width: isVideo ? 17.w : 15.w,
-                                      height: isVideo ? 11.h : 15.94.h,
-                                      colorFilter: ColorFilter.mode(
-                                        AppColors.primary,
-                                        BlendMode.srcIn,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ],
-                            ),
-                          );
-                        },
-                      ),
-              ),
+              // Calls list - from CallProvider
+              Expanded(child: _buildCallList()),
             ],
           ),
         ),

@@ -95,6 +95,12 @@ class AppStrings {
   static const String recent = "Recent";
   static const String noCallsYet = "No calls yet";
   static const String callingNotAvailable = "Calling isn't available yet";
+  static const String outgoingVoice = "Outgoing Voice";
+  static const String outgoingVideo = "Outgoing Video";
+  static const String missedVoice = "Missed Voice";
+  static const String missedVideo = "Missed Video";
+  static const String yesterday = "Yesterday";
+  static const String unknown = "Unknown";
 
   // ---------- OTP Verification ----------
   static const String verifyYourAccount = "Verify Your Account";
