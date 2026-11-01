@@ -4,6 +4,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:provider/provider.dart';
 import '../constants/app_colors.dart';
 import '../providers/auth_provider.dart';
+import '../providers/call_provider.dart';
 import '../providers/chat_provider.dart';
 import '../providers/user_provider.dart';
 import '../providers/user_status_provider.dart';
@@ -28,6 +29,7 @@ class _ProfileTabScreenState extends State<ProfileTabScreen> {
     final authProvider = context.read<AppAuthProvider>();
     final userProvider = context.read<UserProvider>();
     final chatProvider = context.read<ChatProvider>();
+    final callProvider = context.read<CallProvider>();
     final statusProvider = context.read<UserStatusProvider>();
 
     // 1. Mark me offline (must happen BEFORE sign out)
@@ -35,6 +37,7 @@ class _ProfileTabScreenState extends State<ProfileTabScreen> {
 
     // 2. Stop listening to old user's data
     chatProvider.clear();
+    callProvider.clear();
     userProvider.clear();
 
     // 3. Sign out
